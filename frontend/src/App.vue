@@ -1,88 +1,197 @@
 <template>
   <main class="container">
     <header class="header"><h1>TaskTimer</h1></header>
-    <div class="toolbar"><button class="btn-bad" @click="loadTasks">Create task</button></div>
+
     <section class="card">
       <h2>Nouvelle tâche</h2>
       <div class="form-row">
-        <input v-model="form.title" placeholder="Titre…" />
-        <select v-model="form.priority">
+        <input v-model="form.title" placeholder="Titre…" aria-label="Titre de la tâche" />
+        <select v-model="form.priority" aria-label="Priorité">
           <option value="low">Faible</option>
           <option value="medium">Moyenne</option>
           <option value="high">Élevée</option>
         </select>
       </div>
       <div class="form-row">
-        <textarea v-model="form.description" placeholder="Description…" rows="2" style="width:100%"></textarea>
+        <textarea v-model="form.description" placeholder="Description…" aria-label="Description" rows="2"></textarea>
       </div>
-      <button class="btn-bad" @click="createTaskBuggy">Create</button>
+      <button class="btn-primary" :disabled="saving" @click="createTask">+ Ajouter une tâche</button>
+      <div v-if="error" id="errors" class="error">Erreur : {{ error }}</div>
     </section>
-    <div v-if="error" id="errors" style="color:#333">Erreur : {{ error }}</div>
+
     <section class="list">
       <h2>Tâches</h2>
+      <div v-if="listError" class="error">Erreur : {{ listError }}</div>
       <ul v-if="tasks.length">
-        <li v-for="(t,idx) in tasks" :key="t._id || idx" class="item">
-          <template v-if="editId === (t._id || idx)">
+        <li v-for="task in tasks" :key="task._id" class="item">
+          <template v-if="editId === task._id">
             <div class="form-row">
-              <input v-model="edit.title" />
-              <select v-model="edit.priority">
+              <input v-model="edit.title" aria-label="Titre de la tâche à modifier" />
+              <select v-model="edit.priority" aria-label="Priorité de la tâche à modifier">
                 <option value="low">Faible</option>
                 <option value="medium">Moyenne</option>
                 <option value="high">Élevée</option>
               </select>
             </div>
             <div class="form-row">
-              <textarea v-model="edit.description" rows="2" style="width:100%"></textarea>
+              <textarea v-model="edit.description" aria-label="Description de la tâche à modifier" rows="2"></textarea>
             </div>
             <div class="actions">
-              <button class="btn-bad" @click="saveEditBuggy(idx)">Save</button>
-              <button class="btn-secondary" @click="cancelEdit">Cancel</button>
+              <button class="btn-primary" @click="saveEdit(task)">Enregistrer</button>
+              <button class="btn-secondary" @click="cancelEdit">Annuler</button>
             </div>
           </template>
           <template v-else>
             <div>
-              <span class="title">{{ t.title }} <small>[{{ t.priority }}]</small></span>
-              <p v-if="t.description" class="desc">{{ t.description }}</p>
+              <span class="title">{{ task.title }} <small class="priority">[{{ priorityLabel(task.priority) }}]</small></span>
+              <p v-if="task.description" class="desc">{{ task.description }}</p>
             </div>
             <div class="actions">
-              <button class="btn-bad" @click="startEdit(t, idx)">Edit</button>
-              <button class="btn-danger" @click="deleteTaskBuggy(idx)">Delete</button>
+              <button class="btn-primary" @click="startEdit(task)">Modifier</button>
+              <button class="btn-danger" @click="deleteTask(task)">Supprimer</button>
             </div>
           </template>
         </li>
       </ul>
-      <p v-else class="empty">No tasks yet.</p>
+      <p v-else class="empty">Aucune tâche pour le moment.</p>
     </section>
   </main>
 </template>
+
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
+
 const API = '/api/tasks'
+const PRIORITY_LABELS = { low: 'Faible', medium: 'Moyenne', high: 'Élevée' }
+
 const tasks = ref([])
 const error = ref('')
-const form = ref({ title:'', priority:'medium', description:'' })
+const listError = ref('')
+const saving = ref(false)
+const form = ref({ title: '', priority: 'medium', description: '' })
 const editId = ref(null)
-const edit = ref({ title:'', priority:'medium', description:'' })
-async function loadTasks(){ try{ const res = await fetch(API); tasks.value = await res.json() }catch(e){ error.value='Load failed' } }
-async function createTaskBuggy(){ const optimistic = { _id: Math.random().toString(36).slice(2), title: form.value.title, priority: form.value.priority, description: form.value.description }; tasks.value = [optimistic, ...tasks.value]; try{ await fetch(API, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ title: form.value.title, priority: form.value.priority, description: form.value.description }) }) }catch(e){} form.value={ title:'', priority:'medium', description:'' } }
-function startEdit(t, idx){ editId.value = t._id || idx; edit.value = { title: t.title, priority: t.priority, description: t.description || '' } }
-function cancelEdit(){ editId.value = null; edit.value = { title:'', priority:'medium', description:'' } }
-async function saveEditBuggy(idx){ const target = tasks.value[idx]; try{ await fetch(`${API}/${idx}`, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ title: edit.value.title, priority: edit.value.priority, description: edit.value.description }) }); target.title = edit.value.title; target.priority = edit.value.priority; target.description = edit.value.description; editId.value = null }catch(e){} }
-async function deleteTaskBuggy(idx){ const removed = tasks.value.splice(idx,1); try{ await fetch(`${API}/${removed[0]?._id}`, { method:'GET' }) }catch(e){} }
+const edit = ref({ title: '', priority: 'medium', description: '' })
+
+function priorityLabel(priority) {
+  return PRIORITY_LABELS[priority] || '—'
+}
+
+async function loadTasks() {
+  try {
+    const res = await fetch(API)
+    if (!res.ok) throw new Error('load failed')
+    tasks.value = await res.json()
+    error.value = ''
+  } catch (e) {
+    error.value = 'impossible de charger les tâches'
+  }
+}
+
+async function createTask() {
+  error.value = ''
+  if (!form.value.title.trim()) {
+    error.value = 'le titre est obligatoire'
+    return
+  }
+
+  saving.value = true
+  try {
+    const res = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        title: form.value.title,
+        priority: form.value.priority,
+        description: form.value.description
+      })
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      // CR-4 : message visible, saisie conservée, liste inchangée
+      error.value = payload.error || 'la création a échoué'
+      return
+    }
+    tasks.value = [payload, ...tasks.value]
+    form.value = { title: '', priority: 'medium', description: '' }
+  } catch (e) {
+    error.value = 'impossible de joindre le serveur'
+  } finally {
+    saving.value = false
+  }
+}
+
+function startEdit(task) {
+  listError.value = ''
+  editId.value = task._id
+  edit.value = { title: task.title, priority: task.priority, description: task.description || '' }
+}
+
+function cancelEdit() {
+  editId.value = null
+  edit.value = { title: '', priority: 'medium', description: '' }
+}
+
+async function saveEdit(task) {
+  listError.value = ''
+  if (!edit.value.title.trim()) {
+    listError.value = 'le titre est obligatoire'
+    return
+  }
+
+  try {
+    // B-09 : l'identifiant MongoDB de la tâche, et non son index dans la liste
+    const res = await fetch(`${API}/${task._id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(edit.value)
+    })
+    const payload = await res.json().catch(() => ({}))
+    if (!res.ok) {
+      listError.value = payload.error || 'la modification a échoué'
+      return
+    }
+    const index = tasks.value.findIndex((item) => item._id === task._id)
+    if (index !== -1) tasks.value[index] = payload
+    editId.value = null
+  } catch (e) {
+    listError.value = 'impossible de joindre le serveur'
+  }
+}
+
+async function deleteTask(task) {
+  listError.value = ''
+  try {
+    // B-10 : méthode DELETE (le GET ne supprimait rien)
+    const res = await fetch(`${API}/${task._id}`, { method: 'DELETE' })
+    if (!res.ok) {
+      listError.value = 'la suppression a échoué'
+      return
+    }
+    tasks.value = tasks.value.filter((item) => item._id !== task._id)
+  } catch (e) {
+    listError.value = 'impossible de joindre le serveur'
+  }
+}
+
+onMounted(loadTasks)
 </script>
+
 <style>
-:root { --blue:#007BFF; --danger:#dc3545; --muted:#6c757d; --bg:#f8fafc; --border:#dee2e6; }
-*{ box-sizing:border-box } body{ margin:0; background:var(--bg) }
-.container{ max-width:900px; margin:0 auto; padding:24px; font-family:"Times New Roman", serif; font-size:12px; color:#212529 }
-.header{ background:var(--blue); color:#fff; padding:16px; border-radius:12px; margin-bottom:16px }
-.card{ background:#fff; border:1px solid var(--border); border-radius:12px; padding:16px; margin:16px 0 }
-.toolbar{ margin:8px 0 16px }
-.form-row{ display:flex; gap:12px; align-items:center; margin-bottom:8px; width:100% }
-.form-row input, .form-row select, .form-row textarea{ padding:10px 12px; border:1px solid var(--border); border-radius:8px; width:100% }
-.btn-bad{ background:#2ecc71; color:#fff; border:0; border-radius:8px; padding:10px 14px; cursor:pointer }
-.btn-secondary{ background:#e9ecef; color:#212529; border:1px solid var(--border); border-radius:8px; padding:8px 12px; cursor:pointer }
-.btn-danger{ background:transparent; color:var(--danger); border:1px solid var(--danger); border-radius:8px; padding:8px 12px; cursor:pointer }
-.list .item{ display:flex; justify-content:space-between; align-items:flex-start; gap:12px; background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px }
-.title{ font-weight:600 } .actions{ display:flex; gap:8px } .empty{ color:var(--muted); font-style:italic }
-.desc { margin: 6px 0 0; color:#495057; font-size: 0.95em; }
+:root { --blue: #007BFF; --blue-dark: #0056b3; --danger: #dc3545; --muted: #6c757d; --bg: #f8fafc; --border: #dee2e6; }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: #000 }
+.container { max-width: 900px; margin: 0 auto; padding: 24px; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #000 }
+.header { background: var(--blue); color: #fff; padding: 16px; border-radius: 12px; margin-bottom: 16px }
+.card, .list { background: #fff; color: #000; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0 }
+.form-row { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; width: 100% }
+input, select, textarea, button { font-family: inherit; font-size: 14px }
+.form-row input, .form-row select, .form-row textarea { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; width: 100% }
+.btn-primary { background: var(--blue); color: #fff; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer }
+.btn-primary:hover { background: var(--blue-dark) }
+.btn-secondary { background: #e9ecef; color: #000; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer }
+.btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 8px; padding: 8px 12px; cursor: pointer }
+.error { color: #c1121f; background: #ffeef0; border-radius: 8px; padding: 8px 12px; margin-top: 8px }
+.list .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; color: #000; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px }
+.title { font-weight: 600 } .actions { display: flex; gap: 8px } .empty { color: var(--muted); font-style: italic }
+.desc { margin: 6px 0 0; color: #333 }
 </style>
