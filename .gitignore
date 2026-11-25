@@ -18,3 +18,6 @@ frontend/.env*
 test-results/
 playwright-report/
 coverage/
+
+# Artefact de test (URI de la base E2E, généré à l'exécution)
+e2e/.mongo-uri

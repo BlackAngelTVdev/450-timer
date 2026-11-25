@@ -1,0 +1,19 @@
+{
+  "name": "tasktimer-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Orchestration des tests TaskTimer (unitaire, integration, E2E, performance, securite)",
+  "scripts": {
+    "test": "npm --prefix backend run test",
+    "test:unit": "npm --prefix backend run test:unit",
+    "test:integration": "npm --prefix backend run test:integration",
+    "test:security": "npm --prefix backend run test:security",
+    "test:e2e": "playwright test",
+    "test:perf": "npm --prefix backend run test:perf",
+    "test:all": "npm run test && npm run test:security && npm run test:e2e && npm run test:perf"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}
