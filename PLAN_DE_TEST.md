@@ -1,0 +1,152 @@
+# PLAN_DE_TEST.md — TaskTimer (module 450)
+
+Plan de test exécuté aux étapes 4 et 5 du cahier des charges.
+Version 1.0 — 25.11.2026.
+
+Chaque cas porte un identifiant stable (`TC-U`, `TC-I`, `TC-E`, `TC-P`, `TC-S`), l'exigence ou le
+risque couvert, les préconditions et données, les étapes, le résultat attendu **fixé avant
+exécution**, le résultat observé sur la version initiale (tag `v0-initial`) puis sur la version
+corrigée, le statut et la preuve.
+
+Statuts : **OK** (observé = attendu) · **Échec** (observé ≠ attendu, défaut détecté) · **NEx**
+(non exécuté). Un échec qui révèle une anomalie est un résultat de test valide, pas une erreur du
+test.
+
+Preuves versionnées :
+
+| Preuve | Fichier |
+|---|---|
+| Exécution backend, version initiale | `preuves/initial/backend-tests.log` |
+| Exécution E2E, version initiale | `preuves/initial/e2e.log` |
+| Performance, version initiale | `preuves/initial/perf.json` |
+| Exécution backend, version corrigée | `preuves/corrige/backend-tests.log` |
+| Exécution E2E, version corrigée | `preuves/corrige/e2e.log` |
+| Performance, version corrigée | `preuves/corrige/perf.json` |
+| Capture de la charte (UI corrigée) | `preuves/corrige/charte.png` |
+| Couverture de code | `preuves/corrige/coverage.log` |
+
+---
+
+## 1. Architecture des tests
+
+| Fichier | Contenu | Exécution |
+|---|---|---|
+| `backend/vitest.config.js` | configuration Vitest, base éphémère, garde-fou `tasktimer_test` | — |
+| `backend/test/helpers/db.js` | démarrage/arrêt MongoDB éphémère, comptage, vidage | — |
+| `backend/test/fixtures/seed.js` | jeux J1, J2, J6 | — |
+| `backend/test/unit/validation.test.js` | TC-U-01 à TC-U-06 | `npm run test:unit` |
+| `backend/test/integration/tasks.api.test.js` | TC-I-01 à TC-I-10 | `npm run test:integration` |
+| `backend/test/security/injection.test.js` | TC-S-01 | `npm run test:security` |
+| `e2e/tests/tasks.spec.js` | TC-E-01 à TC-E-05 | `npm run test:e2e` |
+| `backend/test/perf/load.js` + `server.mjs` | TC-P-01 | `npm run test:perf` |
+| `backend/test/support/e2e-server.mjs` | API + base éphémère pour les E2E | lancé par Playwright |
+
+Règle d'isolation : chaque fichier de test démarre sa propre instance MongoDB éphémère
+(`mongodb-memory-server` avec le binaire local `.tools/mongodb/bin/mongod`), collection `tasks`
+vidée avant chaque test. La base de démonstration `tasktimer` n'est jamais utilisée.
+
+---
+
+## 2. Tests unitaires — validation (CR-2)
+
+Aucune I/O : ni base, ni réseau, ni DOM. Contrat attendu : `validateTaskPayload(payload)` renvoie
+`{ ok: true }` ou `{ ok: false, error }`.
+
+| ID | Exigence / risque | Données | Attendu | Observé initial | Observé corrigé | Statut initial → corrigé |
+|---|---|---|---|---|---|---|
+| TC-U-01 | CR-2 / R2 | `{title:'Préparer le rapport', priority:'medium', description:'Relire'}` | `ok === true` | `true` (booléen, pas d'objet résultat) | `ok === true` | Échec → OK |
+| TC-U-02 | CR-2 / R2 | `{priority:'low'}` (titre absent) | `ok === false` | `true` | `ok === false` + `error` | Échec → OK |
+| TC-U-03 | CR-2 / R2 | `{title:'   ', priority:'high'}` | `ok === false` | `true` | `ok === false` | Échec → OK |
+| TC-U-04 | CR-2 / R2 | `{title:'Tâche', priority:'urgent'}` | `ok === false` | `true` | `ok === false` | Échec → OK |
+| TC-U-05 | CR-2 / R2 | `{title:'Tâche'}` (priorité absente) | `ok === false` | `true` | `ok === false` | Échec → OK |
+| TC-U-06 | CR-2 / R2 | titre + priorité valides, description absente puis `''` | `ok === true` dans les deux cas | `true` | `ok === true` | Échec → OK |
+
+Cause des échecs initiaux (B-02) : `validateTaskPayload()` contenait `return true`.
+
+---
+
+## 3. Tests d'intégration API (CR-1, CR-2, CR-5, contrat API)
+
+Base éphémère, application Express réelle via Supertest (aucun port ouvert).
+
+| ID | Exigence / risque | Préconditions et données | Étapes | Attendu | Observé initial | Observé corrigé | Statut |
+|---|---|---|---|---|---|---|---|
+| TC-I-01 | CR-1 / R1 | base vide | `GET /api/tasks` | 200, `[]` | 200, `[]` | 200, `[]` | OK → OK |
+| TC-I-02 | CR-1, CR-2 / R1 | base vide, `{title:'Préparer le rapport', priority:'medium', description:'Relire'}` | `POST /api/tasks` puis lecture base | 201, champs conformes, 1 document | 500 `{"error":"create failed"}`, 0 document | 201, 1 document | Échec → OK |
+| TC-I-02b | CR-2 / R2 | `{title:'Sans description', priority:'low'}` | `POST` | 201, `description === ''` | 500 | 201, `description === ''` | Échec → OK |
+| TC-I-03 | CR-2 / R2 | `{title:'   ', priority:'medium'}` | `POST`, comptage | 400 + `error`, 0 document | 201, tâche créée avec titre vide | 400, 0 document | Échec → OK |
+| TC-I-04 | CR-2 / R2 | `{title:'Tâche', priority:'urgent'}` | `POST`, comptage | 400, 0 document | 201, priorité invalide acceptée | 400, 0 document | Échec → OK |
+| TC-I-05 | CR-1 / R1 | J1 (1 tâche) | `PUT` avec titre/priorité/description | 200, champs remplacés, persistance | 500 `update failed` | 200, persistance vérifiée | Échec → OK |
+| TC-I-06 | CR-5 / R6 | J1, `createdAt`/`updatedAt` imposés à `2020-01-01` | `PUT` | 200 ; `createdAt` inchangé ; `updatedAt` > date initiale | 500, dates non maîtrisées | 200, `createdAt` conservé, `updatedAt` actualisé | Échec → OK |
+| TC-I-07 | contrat API / R8 | `PUT /api/tasks/abc` puis id ObjectId inconnu | 2 requêtes | 400 puis 404 + `error` | 400 puis **200 `null`** | 400 puis 404 | Échec → OK |
+| TC-I-08 | CR-1 | J1 | `DELETE` | 204 sans corps, 0 document | 204, 0 document | 204, 0 document | OK → OK |
+| TC-I-09 | contrat API / R8 | 1 tâche, id inconnu | `DELETE` | 404 + `error`, tâche conservée | **204** sans suppression | 404, tâche conservée | Échec → OK |
+| TC-I-10 | contrat API / R7 | corps `{"title":` (JSON tronqué) | `POST` | 400 + `error`, 0 document | **200** `{"error":"Something went wrong"}` | 400 + `error` | Échec → OK |
+
+---
+
+## 4. Tests E2E — interface réelle (CR-1, CR-2, CR-3, CR-4, CR-6)
+
+Interface Vue servie par Vite (`5173`), API réelle (`3000`), base éphémère réinitialisée par test.
+Navigateur Chromium piloté par Playwright, mode headless.
+
+| ID | Exigence / risque | Préconditions et données | Étapes | Attendu | Observé initial | Observé corrigé | Statut |
+|---|---|---|---|---|---|---|---|
+| TC-E-01 | CR-1, CR-4 / R1, R3 | base vide | saisir « Préparer le rapport », priorité Moyenne, description, cliquer « + Ajouter une tâche », recharger | la tâche apparaît, 1 document en base, toujours là après rechargement | bouton français absent (interface en anglais) ; création non persistée (API 500) | tâche affichée, 1 document, persistée après rechargement | Échec → OK |
+| TC-E-02 | CR-2, CR-4 / R3, R11 | titre `"   "` | cliquer « + Ajouter une tâche » | message « Erreur : … » visible, liste vide, saisie conservée | aucun message, liste modifiée de façon optimiste | erreur affichée, liste vide, 0 document, saisie conservée | Échec → OK |
+| TC-E-03 | CR-1, CR-4 / R4 | J1 « Tâche initiale » | cliquer « Modifier », changer le titre, « Enregistrer », recharger | nouveau titre persisté | `PUT /api/tasks/0` → 400, affichage modifié sans persistance | nouveau titre affiché et persisté | Échec → OK |
+| TC-E-04 | CR-1 / R5 | J1 « À supprimer » | cliquer « Supprimer », recharger | tâche retirée de la liste et de la base | `DELETE` envoyé en `GET` → 200 `null`, tâche réapparaît | tâche supprimée, 0 document, message « Aucune tâche pour le moment. » | Échec → OK |
+| TC-E-05 | CR-3, CR-6 / R9, R10 | J2 (1 tâche `medium`) | contrôler libellés, couleurs et police calculées | libellés français ; bouton `rgb(0,123,255)` ; police Arial 14 px ; erreurs `rgb(193,18,31)` sur `rgb(255,238,240)` | libellés anglais, bouton vert `#2ecc71`, Times New Roman 12 px, erreur `#333` | conforme ; capture `preuves/corrige/charte.png` | Échec → OK |
+
+---
+
+## 5. Test de performance — TC-P-01
+
+| Paramètre | Valeur |
+|---|---|
+| Cible | `GET /api/tasks` |
+| Jeu de données | J6 — 200 tâches (`low`/`medium`/`high`) |
+| Charge | 20 connexions keep-alive, 20 s, pipeline 1 |
+| Environnement | même machine, serveur seul (processus séparé du client), MongoDB éphémère |
+| Seuil fixé avant mesure | p95 < 300 ms, taux d'erreur < 1 %, aucune réponse non-200 |
+| Preuve | `preuves/initial/perf.json`, `preuves/corrige/perf.json` |
+
+| Version | Requêtes | req/s | p95 | Erreurs | Statut |
+|---|---|---|---|---|---|
+| Initiale (`v0-initial`) | 4 930 | 245,7 | 118,74 ms | 0 % | OK |
+| Corrigée | 6 384 | 318,4 | 84,51 ms | 0 % | OK |
+
+Limites : mesure mono-machine, sensible à la charge du poste. Deux exécutions effectuées pendant
+une charge système externe élevée (load average ≈ 17, processus sans rapport avec le projet) ont
+donné p95 = 466 ms et 697 ms ; elles ne mesurent pas l'application et ne sont donc pas retenues
+comme résultat, mais illustrent la variabilité. Aucun seuil universel n'est imposé par le CDC.
+
+---
+
+## 6. Test de sécurité — TC-S-01
+
+| Paramètre | Valeur |
+|---|---|
+| Données | `{}`, `{title:'   '}`, `{priority:'DROP TABLE tasks'}`, `{title:{$ne:null}}`, `{title:['a']}`, `{priority:{$ne:null}}` ; puis `PUT` avec `_id`, `createdAt`, `updatedAt`, `isAdmin` injectés |
+| Procédure | relever l'état complet de la collection, envoyer les requêtes, comparer l'état après |
+| Attendu | 400 sur les données invalides, aucune écriture, dates serveur non modifiables, aucun détail interne |
+| Observé initial | 201 et création pour plusieurs payloads invalides ; `createdAt` client accepté |
+| Observé corrigé | 400 systématique, collection identique, `createdAt` conservé, `updatedAt` actualisé, champ inconnu ignoré |
+| Statut | Échec → OK — preuve `preuves/*/backend-tests.log` |
+
+---
+
+## 7. Synthèse
+
+| Niveau | Cas | Réussis initial | Échoués initial | Réussis corrigé |
+|---|---|---|---|---|
+| Unitaire | 6 | 0 | 6 | 6 |
+| Intégration API | 11 | 2 | 9 | 11 |
+| E2E | 5 | 0 | 5 | 5 |
+| Performance | 1 | 1 | 0 | 1 |
+| Sécurité | 2 assertions | 0 | 2 | 2 |
+| **Total** | **24 tests + perf** | **3** | **22** | **25** |
+
+Les 22 échecs initiaux correspondent aux anomalies B-01 à B-13 ; aucun n'est imputable à une
+erreur de conception du test (chaque cas a été rejoué tel quel après correction, sans modification
+de son attendu).
