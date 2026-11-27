@@ -1,0 +1,19 @@
+{
+  "cas": "TC-P-01",
+  "cible": "http://127.0.0.1:3101/api/tasks",
+  "jeu": "J6 — 200 tâches",
+  "connexions": 20,
+  "duree_s": 20.1,
+  "requetes_total": 6384,
+  "requetes_par_seconde": 318.4,
+  "latence_moyenne_ms": 62.68,
+  "latence_p95_ms": 84.51,
+  "latence_max_ms": 301.28,
+  "reponses_non_200": 0,
+  "erreurs_reseau": 0,
+  "taux_erreur": 0,
+  "seuil_p95_ms": 300,
+  "seuil_taux_erreur": 0.01,
+  "statut": "OK",
+  "horodatage": "2026-11-25T10:08:30.507Z"
+}
