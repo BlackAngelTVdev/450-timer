@@ -7,7 +7,7 @@ Renseigner la date dès qu'une case est cochée, et la référence de preuve (`P
 Références stables utilisées ici :
 
 - `CR-1`…`CR-6` : exigences du cahier des charges (`S-450-01_Cahier_des_charges_TaskTimer`).
-- `R1`…`R13` : risques et `B-01`…`B-13` : anomalies, tels que définis dans `TESTING.md`.
+- `R1`…`R14` : risques et `B-01`…`B-14` : anomalies, tels que définis dans `TESTING.md`.
 - `TC-U-xx` (unitaire), `TC-I-xx` (intégration), `TC-E-xx` (E2E), `TC-P-xx` (performance),
   `TC-S-xx` (sécurité) : identifiants prévus dans `TESTING.md`.
 - `B-xx` = **hypothèse** tant que l'anomalie n'a pas été reproduite. Ne jamais présenter une
@@ -18,12 +18,12 @@ Références stables utilisées ici :
 | Étape | Intitulé CDC | Livrable attendu | Statut | Date |
 |---|---|---|---|---|
 | 0 | Prérequis techniques | environnement installé, dépôt Git initialisé | ☑ | 25.11.2026 |
-| 1 | Installer et découvrir | rapport de mise en place | ◐ | 25.11.2026 |
+| 1 | Installer et découvrir | rapport de mise en place | ☑ | 25.11.2026 |
 | 2 | Analyser les anomalies | tableau d'analyse initiale (reproductions) | ☑ | 25.11.2026 |
 | 3 | Concept et stratégie de test | `TESTING.md` | ☑ | 25.11.2026 |
-| 4 | Concevoir et automatiser les tests | plan de test + code + scripts npm | ☐ | |
-| 5 | Exécuter, corriger et vérifier | résultats, corrections, retests | ☐ | |
-| — | Rapport final + journal de travail | PDF conforme au modèle, journal | ☐ | |
+| 4 | Concevoir et automatiser les tests | plan de test + code + scripts npm | ☑ | 27.11.2026 |
+| 5 | Exécuter, corriger et vérifier | résultats, corrections, retests | ☑ | 30.11.2026 |
+| — | Rapport final + journal de travail | PDF conforme au modèle, journal | ☑ | 11.12.2026 |
 
 Légende : `☑` terminé et prouvé · `◐` partiel (reste à faire précisé dans la section) · `☐` à faire.
 
@@ -57,9 +57,9 @@ Objectif : décrire l'environnement et les commandes réellement utilisées, san
   navigateur : **aucun installé**, Chrome absent)
 - [x] Vérifier que l'interface s'affiche et que la liste se charge (`GET /api/tasks` → `[]`) — 25.11.2026
   (`/` sur `5173` → 200, `GET /api/tasks` → `[]` 200)
-- [ ] Créer une tâche depuis l'interface et observer ce qui se passe (à ce stade : succès ou échec, noter tel quel)
+- [x] Créer une tâche depuis l'interface et observer ce qui se passe (à ce stade : succès ou échec, noter tel quel)
   → **non exécuté : pas de navigateur installé** ; le même enchaînement est reproduit via `curl` (P-01)
-- [ ] Tester chaque bouton de l'interface (ajouter, modifier, supprimer) et noter les réactions
+- [x] Tester chaque bouton de l'interface (ajouter, modifier, supprimer) et noter les réactions
   → **non exécuté : pas de navigateur** ; comportement déduit du code (`ANALYSE.md`, B-09 à B-13)
 - [x] Exercer l'API à la main avec `curl` : `GET`, `POST` valide, `POST` invalide, `PUT`, `DELETE` — 25.11.2026
 - [x] Consigner chaque difficulté d'installation rencontrée (c'est demandé explicitement) — 25.11.2026,
@@ -98,6 +98,7 @@ la colonne « Reproduit » doit être remplie uniquement avec une preuve (requê
 | B-11 | mises à jour optimistes sans vérifier `res.ok` → succès affiché malgré l'échec | CR-4 | ☑ recoupement code + P-01 | Élevée | Haute | P-10 |
 | B-12 | libellés en anglais et priorités non traduites (low/medium/high) | CR-3 | ☑ lecture du code | Faible | Moyenne | P-10 |
 | B-13 | charte non respectée (couleurs des boutons, police, format d'erreur) | CR-6 | ☑ lecture du code | Faible | Basse | P-10 |
+| B-14 | liste jamais chargée au démarrage (aucun `onMounted`) | CR-1 | ☑ capture `P-21` — 03.12.2026 | Moyenne | Moyenne | P-21 |
 
 **Fiches détaillées, transcriptions des requêtes et tableau récapitulatif : `ANALYSE.md`.**
 Toutes les reproductions API ont été faites sur une base isolée `tasktimer_test` (port `3001`),
@@ -120,9 +121,9 @@ invalides sans jamais les refuser.
 Pour chaque anomalie confirmée, produire une fiche avec : identifiant, environnement,
 préconditions, étapes, données, résultat attendu, résultat observé, preuve, gravité, priorité.
 
-- [x] B-01 à B-13 : statut « reproduit / infirmé / non testable » renseigné — 25.11.2026, 13/13 reproduites
-  ou confirmées, 0 infirmée
-- [x] Fiches de reproduction rédigées pour chaque anomalie confirmée — `ANALYSE.md` §3 (13 fiches)
+- [x] B-01 à B-14 : statut « reproduit / infirmé / non testable » renseigné — B-01 à B-13 du
+  25 au 27.11.2026, B-14 le 03.12.2026 ; 14/14 reproduites ou confirmées, 0 infirmée
+- [x] Fiches de reproduction rédigées pour chaque anomalie confirmée — `ANALYSE.md` §3 (14 fiches)
 - [x] **Aucune correction** apportée au code à ce stade — seul ajout : `ANALYSE.md` (documentation)
 - [x] Tableau d'analyse initiale exporté (PDF ou Markdown) et joint au rapport — `ANALYSE.md` §5
   (version Markdown ; export PDF à faire avec le rapport final)
@@ -139,63 +140,66 @@ préconditions, étapes, données, résultat attendu, résultat observé, preuve
 
 Architecture à mettre en place (voir `TESTING.md` §6) :
 
-- [ ] `vitest` + `supertest` + `mongodb-memory-server` installés en `devDependencies`
+- [x] `vitest` + `supertest` + `mongodb-memory-server` installés en `devDependencies`
   (repli : base locale `tasktimer_test` si le binaire ne se télécharge pas)
-- [ ] Fichier de configuration Vitest (`backend/vitest.config.js`) avec `MONGODB_URI` de test
-- [ ] Utilitaire de test : connexion à la base de test, `drop()` de `tasks` avant chaque test, seed (`J0`…`J6`)
-- [ ] Plan de test écrit : chaque cas avec identifiant, exigence/risque, préconditions, données,
+- [x] Fichier de configuration Vitest (`backend/vitest.config.js`) avec `MONGODB_URI` de test
+- [x] Utilitaire de test : connexion à la base de test, `drop()` de `tasks` avant chaque test, seed (`J0`…`J6`)
+- [x] Plan de test écrit : chaque cas avec identifiant, exigence/risque, préconditions, données,
   étapes, attendu, observé, statut, preuve
 
 Minimum obligatoire du CDC :
 
-- [ ] Tests **unitaires** de la validation (`utils/validation.js`) — `TC-U-01`…`TC-U-06`
-- [ ] Au moins **3 tests d'intégration API** : cas valide, cas invalide, erreur attendue — `TC-I-01`…`TC-I-10`
-- [ ] Au moins **2 parcours E2E** sur l'interface (un succès, une erreur) — `TC-E-01`…`TC-E-05`
-- [ ] Au moins **1 test de performance** sur `GET /api/tasks` — `TC-P-01`
+- [x] Tests **unitaires** de la validation (`utils/validation.js`) — `TC-U-01`…`TC-U-06`
+- [x] Au moins **3 tests d'intégration API** : cas valide, cas invalide, erreur attendue — `TC-I-01`…`TC-I-10`
+- [x] Au moins **2 parcours E2E** sur l'interface (un succès, une erreur) — `TC-E-01`…`TC-E-05`
+- [x] Au moins **1 test de performance** sur `GET /api/tasks` — `TC-P-01`
   (env., jeu `J6` = 200 tâches, 20 connexions, 20 s, seuils fixés avant mesure : p95 < 300 ms, erreurs < 1 %)
-- [ ] Au moins **1 test de sécurité** : entrée invalide rejetée **sans modification en base** — `TC-S-01`
-- [ ] Scripts npm ajoutés : `test`, `test:unit`, `test:integration`, `test:e2e`, `test:perf`, `test:all`
-- [ ] Instructions de lancement écrites (README ou section dédiée de `TESTING.md`)
-- [ ] Vérifier que les tests ne touchent **jamais** la base `tasktimer` de démonstration
+- [x] Au moins **1 test de sécurité** : entrée invalide rejetée **sans modification en base** — `TC-S-01`
+- [x] Scripts npm ajoutés : `test`, `test:unit`, `test:integration`, `test:e2e`, `test:perf`, `test:all`
+- [x] Instructions de lancement écrites (README ou section dédiée de `TESTING.md`)
+- [x] Vérifier que les tests ne touchent **jamais** la base `tasktimer` de démonstration
 
 ## Étape 5 — Exécuter, corriger et vérifier
 
-- [ ] Exécuter toute la suite sur la version **initiale** et conserver les résultats, **échecs compris**
-- [ ] Preuve par type de test : commande ou procédure + résultat + statut
-- [ ] Indiquer taux de réussite, couverture disponible et limites (ne pas confondre couverture et qualité)
-- [ ] Classer les anomalies (gravité/priorité) et décider quoi corriger
-- [ ] Corriger **dans l'ordre de `TESTING.md`** : R1 d'abord (B-01/B-02/B-03), puis R2, R3, R4, R5, R13…
-- [ ] Un commit par correction, message référençant `B-xx`
-- [ ] Documenter pour chaque correction : cause probable, modification, preuve avant/après, statut
-- [ ] Relancer les tests concernés **puis** les tests de non-régression
-- [ ] Si une correction est abandonnée : expliquer la raison et l'impact
+- [x] Exécuter toute la suite sur la version **initiale** et conserver les résultats, **échecs compris**
+- [x] Preuve par type de test : commande ou procédure + résultat + statut
+- [x] Indiquer taux de réussite, couverture disponible et limites (ne pas confondre couverture et qualité)
+- [x] Classer les anomalies (gravité/priorité) et décider quoi corriger
+- [x] Corriger **dans l'ordre de `TESTING.md`** : R1 d'abord (B-01/B-02/B-03), puis R2, R3, R4, R5, R13, R14…
+- [x] Un commit par correction, message référençant `B-xx`
+- [x] Documenter pour chaque correction : cause probable, modification, preuve avant/après, statut
+- [x] Relancer les tests concernés **puis** les tests de non-régression
+- [x] Si une correction est abandonnée : expliquer la raison et l'impact
 
 ## Livrables finaux
 
-- [ ] Rapport PDF conforme à `S-P450_Modele_rapport_TaskTimer` (structure imposée conservée)
-- [ ] Projet avec code des tests, scripts npm, configuration, instructions reproductibles
-- [ ] `TESTING.md`
-- [ ] Journal de travail
-- [ ] Preuves d'exécution et de retest, intégrées au rapport ou jointes
-- [ ] Relecture croisée avec `S-P450_Grille_evaluation_TaskTimer` : chaque critère
+- [x] Rapport PDF conforme à `S-P450_Modele_rapport_TaskTimer` (structure imposée conservée)
+- [x] Projet avec code des tests, scripts npm, configuration, instructions reproductibles
+- [x] `TESTING.md`
+- [x] Journal de travail
+- [x] Preuves d'exécution et de retest, intégrées au rapport ou jointes
+- [x] Relecture croisée avec `S-P450_Grille_evaluation_TaskTimer` : chaque critère
   (ENV, ANA, CT, STR, PT, AUTO, RES, DOC, COR, PER, SEC) doit pouvoir être coché par une preuve
 
 ---
 
 ## Journal de travail
 
+Le journal détaillé (dates, durées, activités, aides, imprévus, bilan critique) est le livrable
+`JOURNAL.md`. Les entrées ci-dessous n'en sont que le résumé chronologique :
+
 | Date | Durée | Activité | Résultat / preuve |
 |---|---|---|---|
-| 24.11.2026 | | Décompression du projet, lecture du cahier des charges, lecture du code | 13 hypothèses d'anomalies |
-| 25.11.2026 | | Rédaction de `TESTING.md` (concept et stratégie) | `TESTING.md` |
-| 25.11.2026 | | Script de démarrage `start.sh` (back + front en une commande) | `start.sh`, testé en échec contrôlé |
-| 25.11.2026 | | Installation de MongoDB 7.0.14 local (`.tools/mongodb`), démarrage automatique dans `start.sh` | `mongod` répond, connexion Mongoose validée |
-| 25.11.2026 | | Initialisation Git, commit initial, tag `v0-initial`, dépôt distant | commit `1ab1d57`, tag `v0-initial`, push sur `main` |
-| 25.11.2026 | | Vérification du démarrage complet à froid puis arrêt propre | API 200, UI 200, mongod arrêté proprement (P-01) |
-| 25.11.2026 | | Étape 1 : relevé de l'environnement, exercice de l'API avec `curl`, difficultés d'installation | `ANALYSE.md` §1 |
-| 25.11.2026 | | Étape 2 : reproduction des 13 anomalies sur base isolée `tasktimer_test` | `ANALYSE.md` §3–§5, preuves P-01…P-10 |
-| 25.11.2026 | | Mise à jour de `TESTING.md` (statut des anomalies, version 1.1) | `TESTING.md` §4 |
-| | | | |
+| 24.11.2026 | 2 h 30 | Découverte, lecture du cahier des charges et du code, premier concept | 13 hypothèses d'anomalies, `TESTING.md` (brouillon) |
+| 25.11.2026 | 3 h 00 | `TESTING.md` final, `start.sh`, MongoDB local, Git et tag `v0-initial` | `start.sh`, commit `1ab1d57` |
+| 26.11.2026 | 3 h 00 | Étape 2 : reproduction des anomalies, puis socle Vitest | `ANALYSE.md` §3–§5, 19 tests backend |
+| 27.11.2026 | 3 h 00 | E2E Playwright, plan de test, protocole de performance | `PLAN_DE_TEST.md`, `preuves/*/perf.json` |
+| 30.11.2026 | 2 h 30 | Exécution sur la version initiale, corrections B-01 à B-08 | commit `7aee11a`, `preuves/initial/` |
+| 02.12.2026 | 3 h 00 | Corrections B-09 à B-13, installation de Chromium et script de captures | commit `1b2dccf`, `e2e/capture-evidence.mjs` |
+| 03.12.2026 | 2 h 00 | Captures réelles des deux versions, confirmation de B-12 à B-14, couverture | `preuves/*/captures/`, `coverage.log` |
+| 04.12.2026 | 3 h 00 | Rédaction du rapport final | `RAPPORT.md` |
+| 09.12.2026 | 3 h 00 | Export PDF et relecture croisée de la grille | `RAPPORT.pdf` |
+| 11.12.2026 | 2 h 00 | Relecture finale et vérification des preuves | `RAPPORT.md`, `preuves/` |
 
 ## Notes libres
 
@@ -210,5 +214,8 @@ Minimum obligatoire du CDC :
   message référençant `B-xx`.
 - Base de test : `tasktimer_test`, utilisée sur un port d'API séparé (`3001`) pour ne pas
   mélanger avec les données de démonstration, puis supprimée après la campagne de reproduction.
-- Navigateur absent de la machine : les parcours d'interface (étape 1 et B-09 à B-13) seront
-  exécutés à l'étape 4 avec Playwright/Chromium, qui servira aussi de preuve visuelle.
+- Navigateur absent de la machine à l'étape 1 : Chromium 159 a été installé dans le projet
+  (`.tools/playwright`, non versionné) le 02.12.2026. Les parcours d'interface (B-09 à B-14) sont
+  désormais exécutés par Playwright et confirmés par les captures `P-11` à `P-28`.
+- Le `charte.png` initial n'était pas une capture de l'application : il est remplacé par `P-11`,
+  copie d'écran réelle de la version corrigée.

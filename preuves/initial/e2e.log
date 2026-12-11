@@ -1,0 +1,181 @@
+# Exécution E2E — version INITIALE (tag v0-initial, ports 5273/3000) — 2026-12-11T12:43:18Z
+# Commande : playwright test --config .data/campagne-initiale/playwright.config.js
+# 5 parcours, mêmes attendus que la version corrigée : les échecs sont attendus.
+
+npm notice run tasktimer-tests@0.1.0 npx
+npm notice run 'playwright' test --config /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/playwright.config.js
+[WebServer] getPath: MongoMemoryServer: Possible version conflict
+[WebServer]   SystemBinary version: "7.0.14"
+[WebServer]   Requested version:    "8.2.6"
+[WebServer] 
+[WebServer]   Using SystemBinary!
+[WebServer] [e2e] API prête sur http://localhost:3000 (base éphémère)
+[WebServer] GET /api/tasks 200 22.120 ms - 2
+[WebServer] npm notice run tasktimer-frontend@0.1.0 dev
+[WebServer] npm notice run vite --port 5273 --strictPort
+[WebServer] Re-optimizing dependencies because vite config has changed
+[WebServer] 
+[WebServer]   VITE v5.4.21  ready in 308 ms
+[WebServer] 
+[WebServer]   ➜  Local:   http://localhost:5273/
+[WebServer]   ➜  Network: use --host to expose
+
+Running 5 tests using 1 worker
+
+  ✘  1 .data/campagne-initiale/e2e/tests/tasks.spec.js:22:1 › TC-E-01 : créer une tâche depuis l'interface et la retrouver après rechargement (20.2s)
+  ✘  2 .data/campagne-initiale/e2e/tests/tasks.spec.js:37:1 › TC-E-02 : une création invalide affiche une erreur et n'ajoute rien (20.2s)
+  ✘  3 .data/campagne-initiale/e2e/tests/tasks.spec.js:49:1 › TC-E-03 : modifier une tâche depuis l'interface persiste le nouveau titre (20.1s)
+  ✘  4 .data/campagne-initiale/e2e/tests/tasks.spec.js:71:1 › TC-E-04 : supprimer une tâche la retire de la liste et de la base (4.3s)
+  ✘  5 .data/campagne-initiale/e2e/tests/tasks.spec.js:84:1 › TC-E-05 : libellés français et charte graphique respectée (4.3s)
+
+
+  1) .data/campagne-initiale/e2e/tests/tasks.spec.js:22:1 › TC-E-01 : créer une tâche depuis l'interface et la retrouver après rechargement 
+
+    Test timeout of 20000ms exceeded.
+
+    Error: locator.click: Test timeout of 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '+ Ajouter une tâche' })
+
+
+      25 |   await page.locator('select').first().selectOption('medium');
+      26 |   await page.locator('textarea').first().fill('Relire les annexes');
+    > 27 |   await addButton(page).click();
+         |                         ^
+      28 |
+      29 |   await expect(listItems(page).filter({ hasText: 'Préparer le rapport' })).toBeVisible();
+      30 |   expect(await countTasks()).toBe(1);
+        at /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/e2e/tests/tasks.spec.js:27:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/tasks-TC-E-01-créer-une-tâ-147b7-etrouver-après-rechargement/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/tasks-TC-E-01-créer-une-tâ-147b7-etrouver-après-rechargement/error-context.md
+
+    Error Context: test-results/tasks-TC-E-01-créer-une-tâ-147b7-etrouver-après-rechargement/error-context.md
+
+  2) .data/campagne-initiale/e2e/tests/tasks.spec.js:37:1 › TC-E-02 : une création invalide affiche une erreur et n'ajoute rien 
+
+    Test timeout of 20000ms exceeded.
+
+    Error: locator.click: Test timeout of 20000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: '+ Ajouter une tâche' })
+
+
+      38 |   await page.goto('/');
+      39 |   await titleInput(page).fill('   ');
+    > 40 |   await addButton(page).click();
+         |                         ^
+      41 |
+      42 |   await expect(page.locator('#errors')).toBeVisible();
+      43 |   await expect(page.locator('#errors')).toContainText('Erreur');
+        at /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/e2e/tests/tasks.spec.js:40:25
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/tasks-TC-E-02-une-création-9e303-une-erreur-et-n-ajoute-rien/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/tasks-TC-E-02-une-création-9e303-une-erreur-et-n-ajoute-rien/error-context.md
+
+    Error Context: test-results/tasks-TC-E-02-une-création-9e303-une-erreur-et-n-ajoute-rien/error-context.md
+
+  3) .data/campagne-initiale/e2e/tests/tasks.spec.js:49:1 › TC-E-03 : modifier une tâche depuis l'interface persiste le nouveau titre 
+
+    Test timeout of 20000ms exceeded.
+
+    Error: locator.click: Test timeout of 20000ms exceeded.
+    Call log:
+      - waiting for locator('li.item').filter({ hasText: 'Tâche initiale' }).getByRole('button', { name: 'Modifier' })
+
+
+      51 |
+      52 |   await page.goto('/');
+    > 53 |   await listItems(page).filter({ hasText: 'Tâche initiale' }).getByRole('button', { name: 'Modifier' }).click();
+         |                                                                                                         ^
+      54 |
+      55 |   // CR-6 : l'erreur de la modification s'affiche dans la ligne concernée,
+      56 |   // pas au-dessus de la liste.
+        at /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/e2e/tests/tasks.spec.js:53:105
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/tasks-TC-E-03-modifier-une-8ca04-e-persiste-le-nouveau-titre/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/tasks-TC-E-03-modifier-une-8ca04-e-persiste-le-nouveau-titre/error-context.md
+
+    Error Context: test-results/tasks-TC-E-03-modifier-une-8ca04-e-persiste-le-nouveau-titre/error-context.md
+
+  4) .data/campagne-initiale/e2e/tests/tasks.spec.js:71:1 › TC-E-04 : supprimer une tâche la retire de la liste et de la base 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('li.item')
+    Expected: 1
+    Received: 0
+    Timeout:  4000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('li.item') with timeout 4000ms
+      - waiting for locator('li.item')
+        12 × locator resolved to 0 elements
+           - unexpected value "0"
+
+
+      73 |
+      74 |   await page.goto('/');
+    > 75 |   await expect(listItems(page)).toHaveCount(1);
+         |                                 ^
+      76 |   await listItems(page).first().getByRole('button', { name: 'Supprimer' }).click();
+      77 |
+      78 |   await expect(listItems(page)).toHaveCount(0);
+        at /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/e2e/tests/tasks.spec.js:75:33
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/tasks-TC-E-04-supprimer-un-ff7b0-e-de-la-liste-et-de-la-base/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/tasks-TC-E-04-supprimer-un-ff7b0-e-de-la-liste-et-de-la-base/error-context.md
+
+    Error Context: test-results/tasks-TC-E-04-supprimer-un-ff7b0-e-de-la-liste-et-de-la-base/error-context.md
+
+  5) .data/campagne-initiale/e2e/tests/tasks.spec.js:84:1 › TC-E-05 : libellés français et charte graphique respectée 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('button', { name: '+ Ajouter une tâche' })
+    Expected: visible
+    Timeout: 4000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('button', { name: '+ Ajouter une tâche' }) with timeout 4000ms
+      - waiting for getByRole('button', { name: '+ Ajouter une tâche' })
+
+
+      87 |
+      88 |   // Libellés français (CR-3)
+    > 89 |   await expect(addButton(page)).toBeVisible();
+         |                                 ^
+      90 |   await expect(page.getByRole('heading', { name: 'Tâches' })).toBeVisible();
+      91 |   await expect(listItems(page).first()).toContainText('Moyenne');
+      92 |   await expect(listItems(page).first().getByRole('button', { name: 'Modifier' })).toBeVisible();
+        at /mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/e2e/tests/tasks.spec.js:89:33
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/tasks-TC-E-05-libellés-fra-292d8--charte-graphique-respectée/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/tasks-TC-E-05-libellés-fra-292d8--charte-graphique-respectée/error-context.md
+
+    Error Context: test-results/tasks-TC-E-05-libellés-fra-292d8--charte-graphique-respectée/error-context.md
+
+  5 failed
+    .data/campagne-initiale/e2e/tests/tasks.spec.js:22:1 › TC-E-01 : créer une tâche depuis l'interface et la retrouver après rechargement 
+    .data/campagne-initiale/e2e/tests/tasks.spec.js:37:1 › TC-E-02 : une création invalide affiche une erreur et n'ajoute rien 
+    .data/campagne-initiale/e2e/tests/tasks.spec.js:49:1 › TC-E-03 : modifier une tâche depuis l'interface persiste le nouveau titre 
+    .data/campagne-initiale/e2e/tests/tasks.spec.js:71:1 › TC-E-04 : supprimer une tâche la retire de la liste et de la base 
+    .data/campagne-initiale/e2e/tests/tasks.spec.js:84:1 › TC-E-05 : libellés français et charte graphique respectée 
+
+# Code de sortie : 1

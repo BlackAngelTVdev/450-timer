@@ -21,3 +21,7 @@ coverage/
 
 # Artefact de test (URI de la base E2E, généré à l'exécution)
 e2e/.mongo-uri
+
+# Preuves d'exécution : les journaux de preuves sont versionnés (exigence du CDC),
+# malgré la règle *.log ci-dessus.
+!preuves/**/*.log

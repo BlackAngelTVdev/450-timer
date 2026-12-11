@@ -1,0 +1,43 @@
+# Exécution E2E — version corrigée — 2026-12-11T12:45:25Z
+# Commande : PLAYWRIGHT_BROWSERS_PATH=.tools/playwright npx playwright test (5 parcours)
+
+npm notice run tasktimer-tests@0.1.0 npx
+npm notice run 'playwright' test
+[WebServer] getPath: MongoMemoryServer: Possible version conflict
+[WebServer]   SystemBinary version: "7.0.14"
+[WebServer]   Requested version:    "8.2.6"
+[WebServer] 
+[WebServer]   Using SystemBinary!
+[WebServer] [e2e] API prête sur http://localhost:3000 (base éphémère)
+[WebServer] GET /api/tasks 200 18.720 ms - 2
+[WebServer] npm notice run tasktimer-frontend@0.1.0 dev
+[WebServer] npm notice run vite --port 5173 --strictPort
+[WebServer] Re-optimizing dependencies because vite config has changed
+[WebServer] 
+[WebServer]   VITE v5.4.21  ready in 327 ms
+[WebServer] 
+[WebServer]   ➜  Local:   http://localhost:5173/
+[WebServer]   ➜  Network: use --host to expose
+
+Running 5 tests using 1 worker
+
+[WebServer] GET /api/tasks 200 2.366 ms - 2
+[WebServer] POST /api/tasks 201 14.608 ms - 206
+[WebServer] GET /api/tasks 200 7.992 ms - 208
+  ✓  1 e2e/tests/tasks.spec.js:22:1 › TC-E-01 : créer une tâche depuis l'interface et la retrouver après rechargement (741ms)
+[WebServer] GET /api/tasks 200 3.490 ms - 2
+  ✓  2 e2e/tests/tasks.spec.js:37:1 › TC-E-02 : une création invalide affiche une erreur et n'ajoute rien (344ms)
+[WebServer] GET /api/tasks 200 2.370 ms - 207
+[WebServer] PUT /api/tasks/6b1bf06bc76b36f4a4921c3b 200 13.063 ms - 204
+[WebServer] GET /api/tasks 200 5.323 ms - 206
+  ✓  3 e2e/tests/tasks.spec.js:49:1 › TC-E-03 : modifier une tâche depuis l'interface persiste le nouveau titre (681ms)
+[WebServer] GET /api/tasks 200 2.889 ms - 204
+[WebServer] DELETE /api/tasks/6b1bf06cc76b36f4a4921c3c 204 2.535 ms - -
+[WebServer] GET /api/tasks 200 2.543 ms - 2
+  ✓  4 e2e/tests/tasks.spec.js:71:1 › TC-E-04 : supprimer une tâche la retire de la liste et de la base (437ms)
+[WebServer] GET /api/tasks 200 2.014 ms - 209
+  ✓  5 e2e/tests/tasks.spec.js:84:1 › TC-E-05 : libellés français et charte graphique respectée (506ms)
+
+  5 passed (6.9s)
+
+# Code de sortie : 0

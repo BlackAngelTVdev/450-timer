@@ -6,7 +6,8 @@ l'étape 2 (« Analyser les anomalies ») du cahier des charges.
 
 > Règle appliquée : **aucune correction de code** n'a été apportée. Les anomalies ne sont
 > déclarées « reproduites » que si une preuve d'exécution ou une lecture de code ciblée est
-> citée. Les preuves sont numérotées `P-01`…`P-10` et reprises dans `STEP.md`.
+> citée. Les preuves sont numérotées `P-01`…`P-10` (exécution et lecture), puis `P-11`…`P-28`
+> (captures d'écran réelles, §4.1) et reprises dans `STEP.md` et `RAPPORT.md` §10.1.
 
 ---
 
@@ -19,7 +20,7 @@ l'étape 2 (« Analyser les anomalies ») du cahier des charges.
 | OS | FWS Linux (base Arch-like), pas d'`apt`, `sudo` protégé par mot de passe |
 | Node.js / npm | `v26.13.1` / `12.2.3` |
 | MongoDB | 7.0.14, binaire local dans `.tools/mongodb`, données dans `.data/mongo`, écoute `127.0.0.1:27017` |
-| Navigateur | **aucun navigateur installé** (Chrome absent) → les parcours d'interface n'ont pas pu être exécutés |
+| Navigateur | aucun navigateur installé lors de l'analyse (Chrome absent) ; **Chromium 159 installé le 02.12.2026** dans `.tools/playwright`, ce qui permet depuis les parcours d'interface et les captures réelles (`P-11`…`P-28`, 03.12.2026) |
 | Ports | API `3000`, interface `5173` (proxy Vite `/api` → `3000`), MongoDB `27017` |
 | Dépôt | https://github.com/BlackAngelTVdev/450-timer, branche `main`, tag `v0-initial` |
 
@@ -181,8 +182,8 @@ curl -s localhost:5173/ -o /dev/null -w '%{http_code}'   # interface (200)
 - **Observé** : boutons et textes `Create task`, `Create`, `Save`, `Cancel`, `Edit`, `Delete`,
   `No tasks yet.` ; seules les options de priorité sont en français, mais la valeur affichée
   dans la liste est brute (`[low]`, `[medium]`, `[high]`, et même `[1]` avec le bug B-01).
-- **Preuve** : **P-10** (lecture de code) ; confirmation visuelle prévue à l'étape 4.
-- **Statut** : confirmée par lecture — **Gravité : faible — Priorité : moyenne**.
+- **Preuve** : **P-10** (lecture de code) et **P-22** (capture réelle de la version initiale).
+- **Statut** : confirmée par lecture **et** visuellement — **Gravité : faible — Priorité : moyenne**.
 
 ### B-13 — Charte graphique non respectée
 
@@ -193,8 +194,18 @@ curl -s localhost:5173/ -o /dev/null -w '%{http_code}'   # interface (200)
 - **Observé** : boutons `.btn-bad` en vert `#2ecc71` sans état de survol, libellé `Create`
   au lieu de « + Ajouter une tâche », police `"Times New Roman", serif` en `12px`, message
   d'erreur en `#333` sans fond. Écarts sur 5 points de la charte.
-- **Preuve** : **P-10** (lecture de code) ; confirmation visuelle prévue à l'étape 4.
-- **Statut** : confirmée par lecture — **Gravité : faible — Priorité : basse**.
+- **Preuve** : **P-10** (lecture de code) et **P-21** (capture réelle de la version initiale).
+### B-14 — La liste n'est pas chargée au démarrage
+
+- **Composant** : `frontend/src/App.vue`, absence d'`onMounted` (ou équivalent) dans le `setup`.
+- **Préconditions / données** : 3 tâches présentes en base (`tasktimer_initial`).
+- **Étapes** : ouvrir `http://localhost:5273/` puis observer la liste sans aucune interaction.
+- **Attendu** (CR-1) : la liste affiche les tâches persistées dès l'ouverture.
+- **Observé** : « No tasks yet. » alors que `GET /api/tasks` renvoie 3 tâches ; la liste n'apparaît
+  qu'après un clic sur le bouton « Create task », qui ne crée rien et recharge en réalité la liste.
+- **Preuve** : **P-21** (liste vide au démarrage) et **P-22** (même page après le clic).
+- **Statut** : reproduite — **Gravité : moyenne — Priorité : moyenne** (l'utilisateur croit n'avoir
+  aucune tâche ; le libellé du bouton de rechargement induit en erreur).
 
 ---
 
@@ -310,17 +321,32 @@ await fetch(`${API}/${removed[0]?._id}`, { method:'GET' }) // suppression en GET
 | B-09 | CR-1 | reproduite (API) / lecture | Élevée | Haute | P-09 |
 | B-10 | CR-1 | reproduite (API) / lecture | Élevée | Haute | P-09 |
 | B-11 | CR-4 | lecture + recoupement | Élevée | Haute | P-10, P-01 |
-| B-12 | CR-3 | lecture | Faible | Moyenne | P-10 |
-| B-13 | CR-6 | lecture | Faible | Basse | P-10 |
+| B-12 | CR-3 | lecture | Faible | Moyenne | P-10, P-22 |
+| B-13 | CR-6 | lecture | Faible | Basse | P-10, P-21 |
+| B-14 | CR-1 | reproduite | Moyenne | Moyenne | P-21, P-22 |
 
 **Aucune anomalie n'a été infirmée ; aucune correction n'a été appliquée.**
 
 ### Limites de cette analyse
 
-- Les anomalies d'interface (B-09 à B-13) reposent sur la lecture du code et le recoupement
-  avec l'API ; l'observation visuelle et les parcours complets seront réalisés à l'étape 4
-  (Playwright + Chromium), puis consignés comme preuves définitives.
+- Les anomalies d'interface (B-09 à B-14) ont d'abord reposé sur la lecture du code et le
+  recoupement avec l'API ; elles sont désormais **confirmées visuellement** par les captures
+  réelles `P-11` à `P-28` (§4.1), produites sur la version initiale puis sur la version corrigée.
 - La création d'une tâche **valide** étant impossible (B-01), les cas `PUT`/`DELETE` nominaux
   ont été préparés avec des documents insérés via `POST` en priorité numérique ; à l'étape 5,
-  le jeu de données de référence sera inséré directement en base de test.
+  le jeu de données de référence a été inséré directement en base de test.
 - Les tests de performance et de sécurité ne relèvent pas de l'étape 2 (`TESTING.md` §10).
+
+## 4.1 Captures d'écran réelles (ajout du 03.12.2026)
+
+Chromium 159 a été installé dans le projet (`.tools/playwright`) et piloté par
+`e2e/capture-evidence.mjs`, sur l'application réellement démarrée :
+
+- **version initiale** (tag `v0-initial`, worktree isolé, ports `3100`/`5273`, base
+  `tasktimer_initial`) : `preuves/initial/captures/P-21` à `P-28` ;
+- **version corrigée** (ports `3000`/`5173`, base `tasktimer`) : `preuves/corrige/captures/P-11`
+  à `P-20`, et `preuves/corrige/charte.png` (copie de `P-11`).
+
+Aucun HTML n'est fabriqué pour la preuve : chaque image est une copie d'écran de la page rendue
+par le navigateur, sur un jeu de données connu. Index complet : `RAPPORT.md` §10.1.
+

@@ -11,9 +11,11 @@
     "test:security": "npm --prefix backend run test:security",
     "test:e2e": "playwright test",
     "test:perf": "npm --prefix backend run test:perf",
-    "test:all": "npm run test && npm run test:security && npm run test:e2e && npm run test:perf"
+    "test:all": "npm run test && npm run test:security && npm run test:e2e && npm run test:perf",
+    "rapport:pdf": "node scripts/report-pdf.mjs"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0"
+    "@playwright/test": "^1.49.0",
+    "marked": "^18.3.0"
   }
 }

@@ -16,6 +16,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:5173',
     headless: true,
+    // Chromium complet installé par `npx playwright install chromium` : évite de
+    // dépendre du paquet headless-shell, téléchargé séparément.
+    channel: 'chromium',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure'
   },

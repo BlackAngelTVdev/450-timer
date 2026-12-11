@@ -1,7 +1,7 @@
 # PLAN_DE_TEST.md — TaskTimer (module 450)
 
 Plan de test exécuté aux étapes 4 et 5 du cahier des charges.
-Version 1.0 — 25.11.2026.
+Version 1.1 — 11.12.2026 (campagne finale initiale puis corrigée).
 
 Chaque cas porte un identifiant stable (`TC-U`, `TC-I`, `TC-E`, `TC-P`, `TC-S`), l'exigence ou le
 risque couvert, les préconditions et données, les étapes, le résultat attendu **fixé avant
@@ -24,6 +24,17 @@ Preuves versionnées :
 | Performance, version corrigée | `preuves/corrige/perf.json` |
 | Capture de la charte (UI corrigée) | `preuves/corrige/charte.png` |
 | Couverture de code | `preuves/corrige/coverage.log` |
+| Captures réelles, interface initiale (8) | `preuves/initial/captures/P-21`…`P-28` |
+| Captures réelles, interface corrigée (10) | `preuves/corrige/captures/P-11`…`P-20` |
+
+Les captures sont produites par Chromium sur l'application démarrée
+(`node e2e/capture-evidence.mjs corrected|initial`), jamais par génération de HTML :
+index complet et légendes dans `RAPPORT.md` §10.1.
+
+La campagne de la version initiale est rejouable telle quelle :
+`./scripts/campagne-initiale.sh backend|e2e|perf|all` extrait le tag `v0-initial` dans un
+worktree Git (`.data/campagne-initiale`), y injecte les tests de `main` et réécrit les
+journaux `preuves/initial/*` avec l'horodatage réel de l'exécution.
 
 ---
 
@@ -92,11 +103,11 @@ Navigateur Chromium piloté par Playwright, mode headless.
 
 | ID | Exigence / risque | Préconditions et données | Étapes | Attendu | Observé initial | Observé corrigé | Statut |
 |---|---|---|---|---|---|---|---|
-| TC-E-01 | CR-1, CR-4 / R1, R3 | base vide | saisir « Préparer le rapport », priorité Moyenne, description, cliquer « + Ajouter une tâche », recharger | la tâche apparaît, 1 document en base, toujours là après rechargement | bouton français absent (interface en anglais) ; création non persistée (API 500) | tâche affichée, 1 document, persistée après rechargement | Échec → OK |
+| TC-E-01 | CR-1, CR-4 / R1, R3, R11 | base vide | ouvrir l'interface, saisir « Préparer le rapport », priorité Moyenne, description, cliquer « + Ajouter une tâche », recharger | la liste se charge à l'ouverture ; la tâche apparaît, 1 document en base, toujours là après rechargement | liste vide au démarrage (B-14) ; bouton français absent (interface en anglais) ; création non persistée (API 500) | tâche affichée, 1 document, persistée après rechargement | Échec → OK |
 | TC-E-02 | CR-2, CR-4 / R3, R11 | titre `"   "` | cliquer « + Ajouter une tâche » | message « Erreur : … » visible, liste vide, saisie conservée | aucun message, liste modifiée de façon optimiste | erreur affichée, liste vide, 0 document, saisie conservée | Échec → OK |
-| TC-E-03 | CR-1, CR-4 / R4 | J1 « Tâche initiale » | cliquer « Modifier », changer le titre, « Enregistrer », recharger | nouveau titre persisté | `PUT /api/tasks/0` → 400, affichage modifié sans persistance | nouveau titre affiché et persisté | Échec → OK |
+| TC-E-03 | CR-1, CR-4, CR-6 / R4 | J1 « Tâche initiale » | cliquer « Modifier », vider le titre, « Enregistrer », puis saisir un titre valide et recharger | erreur affichée **dans la ligne** (CR-6) ; nouveau titre persisté | `PUT /api/tasks/0` → 400, affichage modifié sans persistance ; erreur au-dessus de la liste | erreur dans la ligne, nouveau titre affiché et persisté | Échec → OK |
 | TC-E-04 | CR-1 / R5 | J1 « À supprimer » | cliquer « Supprimer », recharger | tâche retirée de la liste et de la base | `DELETE` envoyé en `GET` → 200 `null`, tâche réapparaît | tâche supprimée, 0 document, message « Aucune tâche pour le moment. » | Échec → OK |
-| TC-E-05 | CR-3, CR-6 / R9, R10 | J2 (1 tâche `medium`) | contrôler libellés, couleurs et police calculées | libellés français ; bouton `rgb(0,123,255)` ; police Arial 14 px ; erreurs `rgb(193,18,31)` sur `rgb(255,238,240)` | libellés anglais, bouton vert `#2ecc71`, Times New Roman 12 px, erreur `#333` | conforme ; capture `preuves/corrige/charte.png` | Échec → OK |
+| TC-E-05 | CR-3, CR-6 / R9, R10 | J2 (1 tâche `medium`) | contrôler libellés, couleurs et police calculées, survoler le bouton principal | libellés français ; bouton `rgb(0,123,255)` et survol `rgb(0,86,179)` ; police Arial 14 px ; erreurs `rgb(193,18,31)` sur `rgb(255,238,240)` | libellés anglais, bouton vert `#2ecc71` sans survol, Times New Roman 12 px, erreur `#333` | conforme, survol vérifié ; capture `preuves/corrige/charte.png` | Échec → OK |
 
 ---
 
@@ -113,13 +124,13 @@ Navigateur Chromium piloté par Playwright, mode headless.
 
 | Version | Requêtes | req/s | p95 | Erreurs | Statut |
 |---|---|---|---|---|---|
-| Initiale (`v0-initial`) | 4 930 | 245,7 | 118,74 ms | 0 % | OK |
-| Corrigée | 6 384 | 318,4 | 84,51 ms | 0 % | OK |
+| Initiale (`v0-initial`) | 7 408 | 369,6 | 71,27 ms | 0 % | OK |
+| Corrigée | 7 337 | 366,0 | 72,58 ms | 0 % | OK |
 
-Limites : mesure mono-machine, sensible à la charge du poste. Deux exécutions effectuées pendant
-une charge système externe élevée (load average ≈ 17, processus sans rapport avec le projet) ont
-donné p95 = 466 ms et 697 ms ; elles ne mesurent pas l'application et ne sont donc pas retenues
-comme résultat, mais illustrent la variabilité. Aucun seuil universel n'est imposé par le CDC.
+Les deux versions respectent largement le seuil ; l'écart entre elles (1,3 ms sur le p95) est
+inférieur à la variabilité d'une mesure mono-machine. Les corrections étaient fonctionnelles
+et n'ont pas modifié la tenue en charge. Mesures du 11.12.2026, initiale puis corrigée, dans le
+même environnement. Aucun seuil universel n'est imposé par le CDC.
 
 ---
 
@@ -145,8 +156,17 @@ comme résultat, mais illustrent la variabilité. Aucun seuil universel n'est im
 | E2E | 5 | 0 | 5 | 5 |
 | Performance | 1 | 1 | 0 | 1 |
 | Sécurité | 2 assertions | 0 | 2 | 2 |
-| **Total** | **24 tests + perf** | **3** | **22** | **25** |
+| **Total** | **24 cas / 25 exécutions** | **3** | **22** | **25** |
 
-Les 22 échecs initiaux correspondent aux anomalies B-01 à B-13 ; aucun n'est imputable à une
+Décompte : 6 unitaires + 11 d'intégration + 5 E2E + 1 de performance + `TC-S-01` (2 assertions)
+= 24 cas identifiés, 25 exécutions automatisées.
+
+Les 22 échecs initiaux correspondent aux anomalies B-01 à B-14 ; aucun n'est imputable à une
 erreur de conception du test (chaque cas a été rejoué tel quel après correction, sans modification
 de son attendu).
+
+Résultats effectivement mesurés le 11.12.2026, dans cet ordre : version initiale **17 tests
+backend en échec, 2 réussis** (`preuves/initial/backend-tests.log`) et **0/5 E2E**
+(`preuves/initial/e2e.log`) ; puis version corrigée **19/19**
+(`preuves/corrige/backend-tests.log`), **5/5** (`preuves/corrige/e2e.log`) et **78,7 %** de
+couverture toutes fichiers, helpers et fixtures inclus (`preuves/corrige/coverage.log`).

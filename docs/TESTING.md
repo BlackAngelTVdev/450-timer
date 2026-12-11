@@ -1,7 +1,8 @@
 # TESTING.md — TaskTimer
 
 Concept et stratégie de test — Module 450 (ETML / DevFactory)
-Version du document : 1.1 — 25.11.2026 (dernière mise à jour : statut des anomalies après reproduction)
+Version du document : 1.2 — 11.12.2026 (état final : 14 anomalies, matrice de traçabilité remplie,
+protocole de performance réellement utilisé)
 Périmètre applicatif : TaskTimer_Bugged (backend Node.js/Express/Mongoose + frontend Vue 3/Vite)
 
 > Ce document répond à l'étape 3 du cahier des charges (« Concept et stratégie de test »).
@@ -80,9 +81,10 @@ Objectifs mesurables :
 
 ## 4. Risques, impacts et liens avec les anomalies
 
-Statut des anomalies : **13 anomalies sur 13 reproduites ou confirmées** le 25.11.2026 (aucune
-infirmée). Les fiches détaillées, les requêtes et les réponses observées sont dans `ANALYSE.md`.
-Un identifiant `B-xx` ne change plus jusqu'à la fin du projet.
+Statut des anomalies : **14 anomalies sur 14 reproduites ou confirmées** — B-01 à B-13 du
+25 au 27.11.2026, B-14 confirmée visuellement le 03.12.2026 lors de la vérification de
+l'interface. Aucune n'a été infirmée. Les fiches détaillées, les requêtes et les réponses
+observées sont dans `ANALYSE.md`. Un identifiant `B-xx` ne change plus jusqu'à la fin du projet.
 
 **Constat d'exécution du 25.11.2026 (P-01)** : sur la version `v0-initial` démarrée avec
 `./start.sh`, `POST /api/tasks` avec `{"title":"Test étape 0","priority":"medium"}` renvoie
@@ -107,9 +109,10 @@ comportement avant correction.
 | R11 | Validation absente côté client : formulaire vide accepté sans retour | expérience dégradée, requêtes inutiles | Moyenne | Moyenne | B-11, B-02 | TC-E-02 |
 | R12 | Dégradation du temps de réponse sur `GET /api/tasks` | interface lente, perception de panne | Moyenne | Basse | — (mesure) | TC-P-01 |
 | R13 | Entrée malveillante/invalide modifiant les données | intégrité des données compromise | Élevée | Haute | B-02, B-03 | TC-S-01 |
+| R14 | Liste jamais chargée au démarrage ; l'utilisateur croit qu'il n'y a aucune tâche | affichage faux, perte de confiance, bouton détourné pour recharger | Moyenne | Moyenne | B-14 | TC-E-01, TC-E-03, TC-E-04 |
 
 **Ordre de traitement des risques** : R1 (bloquant, conditionne tous les autres tests) →
-R2, R3, R4, R5, R13 (données et confiance) → R6, R7, R8, R11 → R9, R10, R12.
+R2, R3, R4, R5, R13 (données et confiance) → R6, R7, R8, R11, R14 → R9, R10, R12.
 
 ## 5. Niveaux et types de tests
 
@@ -136,7 +139,7 @@ synchronisation entre l'affichage et le serveur.
 | **Supertest** | requêtes HTTP sur l'app Express sans ouvrir de port | teste le routeur et la pile middleware réelle, y compris le handler d'erreur global |
 | **mongodb-memory-server** | base MongoDB éphémère par exécution | garantit l'isolation et la réinitialisation, évite tout risque sur la base de démonstration ; alternative retenue : base `tasktimer_test` locale si le binaire n'est pas téléchargeable |
 | **Playwright** | E2E sur l'interface réelle | pilote Chromium, gère l'attente réseau, capture d'écran automatique en preuve, `webServer` pour lancer backend + frontend |
-| **autocannon** (ou `k6`) | test de performance de `GET /api/tasks` | protocole reproductible (durée, concurrence, nombre de requêtes), sortie chiffrée exploitable dans le rapport |
+| **Générateur de charge maison** (`backend/test/perf/load.js`, `node:http` + keep-alive) | test de performance de `GET /api/tasks` | protocole reproductible (durée, concurrence, jeu de données), sortie chiffrée exploitable dans le rapport, 95e centile exact (autocannon ne fournit que p90 / p97,5) et aucune dépendance supplémentaire |
 | **curl / Postman** | reproduction manuelle et preuves ponctuelles | preuve brute requête/réponse pour les anomalies |
 | **Git** | traçabilité des corrections | commit par correction, référence `B-xx` dans le message |
 
@@ -148,7 +151,7 @@ npm run test          # unitaires + intégration
 npm run test:unit     # unitaires seuls
 npm run test:integration
 npm run test:e2e      # Playwright
-npm run test:perf     # autocannon sur GET /api/tasks
+npm run test:perf     # charge maison sur GET /api/tasks (20 connexions, 20 s)
 npm run test:all      # tout, dans l'ordre de la stratégie
 ```
 
@@ -240,7 +243,7 @@ de la version initiale, y compris les échecs, sont des **preuves**, pas des err
 | Paramètre | Valeur |
 |---|---|
 | Jeu de données | J6 — 200 tâches |
-| Outil | autocannon, 1 connexion, 20 connexions concurrentes |
+| Outil | générateur maison `node:http` (keep-alive), 20 connexions concurrentes |
 | Durée / volume | 20 s, 500 requêtes minimum |
 | Environnement | même machine, backend seul (sans navigateur), MongoDB local |
 | Seuil fixé **avant** mesure | p95 < 300 ms, taux d'erreur < 1 %, aucune réponse non-200 |
@@ -268,18 +271,18 @@ Convention d'identifiants utilisée dans tout le projet :
 - `TC-U-xx` / `TC-I-xx` / `TC-E-xx` / `TC-P-xx` / `TC-S-xx` : cas de test par niveau.
 - `P-xx` : preuve (capture, sortie console, rapport de test).
 
-Matrice de traçabilité à tenir à jour (remplie au fil de l'exécution) :
+Matrice de traçabilité (renseignée à partir des résultats du 11.12.2026, rapport §7.4) :
 
 | Exigence | Risques | Anomalies | Cas de test | Résultat initial | Résultat après correction |
 |---|---|---|---|---|---|
-| CR-1 | R1, R3, R4, R5 | B-01…B-11 | TC-I-01, TC-E-01, TC-E-03, TC-E-04 | à compléter | à compléter |
-| CR-2 | R2, R11 | B-02, B-03, B-04 | TC-U-01…06, TC-I-02, TC-I-03 | à compléter | à compléter |
-| CR-3 | R9 | B-12 | TC-E-05 | à compléter | à compléter |
-| CR-4 | R3, R11 | B-11 | TC-E-02 | à compléter | à compléter |
-| CR-5 | R6 | B-05 | TC-I-05, TC-I-06 | à compléter | à compléter |
-| CR-6 | R10 | B-13 | TC-E-05 | à compléter | à compléter |
-| Contrat API (400/404/500) | R7, R8, R13 | B-06, B-07, B-08 | TC-I-07…10, TC-S-01 | à compléter | à compléter |
-| Performance | R12 | — | TC-P-01 | à compléter | à compléter |
+| CR-1 | R1, R3, R4, R5, R14 | B-01…B-11, B-14 | TC-I-01, TC-E-01, TC-E-03, TC-E-04 | 500 à la création, liste vide au démarrage (B-14) | 201, liste chargée dès l'ouverture, CRUD persisté |
+| CR-2 | R2, R11 | B-02, B-03, B-04 | TC-U-01…06, TC-I-02, TC-I-03 | validation inopérante : 201 avec titre vide | 400 sans écriture, 6/6 tests unitaires |
+| CR-3 | R9 | B-12 | TC-E-05 | libellés anglais, priorités non traduites | libellés et messages d'erreur en français |
+| CR-4 | R3, R11 | B-11 | TC-E-02 | succès affiché malgré un `POST` refusé | message visible dans la zone d'action, saisie conservée |
+| CR-5 | R6 | B-05 | TC-I-05, TC-I-06 | dates client acceptées, `updatedAt` figé | dates serveur, `createdAt` immuable, `updatedAt` actualisé |
+| CR-6 | R10 | B-13 | TC-E-05 | boutons verts, Times 12 px, erreurs `#333` | annexe A respectée, erreur de ligne sous l'action concernée |
+| Contrat API (400/404/500) | R7, R8, R13 | B-06, B-07, B-08 | TC-I-07…10, TC-S-01 | `200`/`204` erronés, JSON mal formé → `200` | `400`/`404`/`500` conformes, aucune écriture |
+| Performance | R12 | — | TC-P-01 | p95 71,27 ms — OK | p95 72,58 ms — OK |
 
 ## 12. Risques du projet de test
 

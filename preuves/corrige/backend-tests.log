@@ -1,0 +1,56 @@
+# Exécution de la suite backend — version corrigée — 2026-12-11T12:45:10Z
+# Commande : npm test (vitest run), Node v26.15.0
+
+npm notice run tasktimer-tests@0.1.0 test
+npm notice run npm --prefix backend run test
+npm notice run tasktimer-backend@0.1.0 test
+npm notice run vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90m/mnt/disque2/dev/x-Projets/TaskTimer_Bugged/backend[39m
+
+[90mstderr[2m | test/integration/tasks.api.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mGET /api/tasks [32m200[0m 12.491 ms - 2[0m
+[0mPOST /api/tasks [32m201[0m 12.454 ms - 194[0m
+[0mPOST /api/tasks [32m201[0m 3.458 ms - 181[0m
+[0mPOST /api/tasks [33m400[0m 0.226 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.196 ms - 55[0m
+[0mPUT /api/tasks/6b1bf05895bf36f8d515b72f [32m200[0m 13.078 ms - 192[0m
+[0mPUT /api/tasks/6b1bf05895bf36f8d515b731 [32m200[0m 2.734 ms - 172[0m
+[0mPUT /api/tasks/abc [33m400[0m 0.190 ms - 42[0m
+[0mPUT /api/tasks/6b1bf05795bf36f8d515b729 [33m404[0m 2.255 ms - 30[0m
+[0mDELETE /api/tasks/6b1bf05895bf36f8d515b734 [32m204[0m 4.291 ms - -[0m
+[0mDELETE /api/tasks/6b1bf05795bf36f8d515b729 [33m404[0m 1.949 ms - 30[0m
+[90mstderr[2m | test/integration/tasks.api.test.js[2m > [22m[2mAPI /api/tasks — TC-I[2m > [22m[2mTC-I-10 : JSON mal formé renvoie 400 sans écriture
+[22m[39m[ERROR] Unexpected end of JSON input
+
+ [32m✓[39m test/integration/tasks.api.test.js [2m([22m[2m11 tests[22m[2m)[22m[33m 874[2mms[22m[39m
+[90mstderr[2m | test/security/injection.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mPOST /api/tasks [33m400[0m 2.147 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.600 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.183 ms - 55[0m
+[0mPOST /api/tasks [33m400[0m 0.389 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.207 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.156 ms - 55[0m
+[0mPUT /api/tasks/6b1bf0596df4bcd8c64044d0 [32m200[0m 14.209 ms - 179[0m
+ [32m✓[39m test/security/injection.test.js [2m([22m[2m2 tests[22m[2m)[22m[33m 742[2mms[22m[39m
+ [32m✓[39m test/unit/validation.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 13:45:10
+[2m   Duration [22m 2.85s[2m (tests 65%, import 33%, transform 1%, worker 1%)[22m
+
+
+# Code de sortie : 0

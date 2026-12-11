@@ -1,0 +1,75 @@
+# Couverture de code — version corrigée — 2026-12-11T12:45:13Z
+# Commande : npx vitest run --coverage (provider v8)
+
+npm notice run tasktimer-backend@0.1.0 npx
+npm notice run 'vitest' run --coverage
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90m/mnt/disque2/dev/x-Projets/TaskTimer_Bugged/backend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+[90mstderr[2m | test/integration/tasks.api.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mGET /api/tasks [32m200[0m 14.846 ms - 2[0m
+[0mPOST /api/tasks [32m201[0m 19.947 ms - 194[0m
+[0mPOST /api/tasks [32m201[0m 6.004 ms - 181[0m
+[0mPOST /api/tasks [33m400[0m 0.170 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.159 ms - 55[0m
+[0mPUT /api/tasks/6b1bf05c818a81332e06d5d2 [32m200[0m 7.511 ms - 192[0m
+[0mPUT /api/tasks/6b1bf05c818a81332e06d5d4 [32m200[0m 2.085 ms - 172[0m
+[0mPUT /api/tasks/abc [33m400[0m 0.149 ms - 42[0m
+[0mPUT /api/tasks/6b1bf05b818a81332e06d5cc [33m404[0m 1.754 ms - 30[0m
+[0mDELETE /api/tasks/6b1bf05c818a81332e06d5d7 [32m204[0m 2.296 ms - -[0m
+[0mDELETE /api/tasks/6b1bf05b818a81332e06d5cc [33m404[0m 1.261 ms - 30[0m
+[90mstderr[2m | test/integration/tasks.api.test.js[2m > [22m[2mAPI /api/tasks — TC-I[2m > [22m[2mTC-I-10 : JSON mal formé renvoie 400 sans écriture
+[22m[39m[ERROR] Unexpected end of JSON input
+
+ [32m✓[39m test/integration/tasks.api.test.js [2m([22m[2m11 tests[22m[2m)[22m[33m 836[2mms[22m[39m
+[90mstderr[2m | test/security/injection.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mPOST /api/tasks [33m400[0m 2.648 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.236 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.138 ms - 55[0m
+[0mPOST /api/tasks [33m400[0m 0.201 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.204 ms - 36[0m
+[0mPOST /api/tasks [33m400[0m 0.211 ms - 55[0m
+[0mPUT /api/tasks/6b1bf05d48c104d09e8515e3 [32m200[0m 17.082 ms - 179[0m
+ [32m✓[39m test/security/injection.test.js [2m([22m[2m2 tests[22m[2m)[22m[33m 759[2mms[22m[39m
+ [32m✓[39m test/unit/validation.test.js [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m19 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 13:45:15
+[2m   Duration [22m 3.17s[2m (tests 63%, import 34%, worker 3%, transform 1%)[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |    78.7 |    70.37 |   82.14 |   81.05 |                   
+ src             |     100 |    42.85 |     100 |     100 |                   
+  server.js      |     100 |    42.85 |     100 |     100 | 18-19             
+ src/models      |   88.88 |       75 |     100 |     100 |                   
+  task.js        |   88.88 |       75 |     100 |     100 | 24                
+ src/routes      |   71.42 |    71.42 |      80 |   74.28 |                   
+  tasks.js       |   71.42 |    71.42 |      80 |   74.28 | 11,15-19,28,39,48 
+ src/services    |   83.33 |      100 |      80 |      80 |                   
+  taskService.js |   83.33 |      100 |      80 |      80 | 5                 
+ src/utils       |   81.81 |    88.88 |     100 |   81.81 |                   
+  validation.js  |   81.81 |    88.88 |     100 |   81.81 | 11,25             
+ test/fixtures   |   53.84 |       40 |   57.14 |      50 |                   
+  seed.js        |   53.84 |       40 |   57.14 |      50 | 26-42             
+ test/helpers    |   93.75 |    66.66 |     100 |   93.33 |                   
+  db.js          |   93.75 |    66.66 |     100 |   93.33 | 18                
+-----------------|---------|----------|---------|---------|-------------------
+
+# Code de sortie : 0

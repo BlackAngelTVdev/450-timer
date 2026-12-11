@@ -1,0 +1,409 @@
+# Exécution de la suite backend — version INITIALE (tag v0-initial) — 2026-12-11T12:43:15Z
+# Commande : npx vitest run (mêmes tests que la version corrigée, code src/ du tag)
+# Procédure reproductible : scripts/campagne-initiale.sh backend
+
+npm notice run tasktimer-backend@0.1.0 npx
+npm notice run 'vitest' run --reporter=verbose
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.1 [39m[90m/mnt/disque2/dev/x-Projets/TaskTimer_Bugged/.data/campagne-initiale/backend[39m
+
+[90mstderr[2m | test/integration/tasks.api.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mGET /api/tasks [32m200[0m 11.507 ms - 2[0m
+[0mPOST /api/tasks [31m500[0m 12.983 ms - 25[0m
+[0mPOST /api/tasks [31m500[0m 1.591 ms - 25[0m
+[0mPOST /api/tasks [31m500[0m 1.597 ms - 25[0m
+[0mPOST /api/tasks [31m500[0m 1.671 ms - 25[0m
+[0mPUT /api/tasks/6b1befe5ac09bbebd4eb9aa7 [31m500[0m 3.719 ms - 25[0m
+ [32m✓[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-01 : GET renvoie 200 et un tableau vide[32m 33[2mms[22m[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-02 : POST valide renvoie 201, les champs attendus et persiste[32m 30[2mms[22m[39m
+[31m   → expected 500 to be 201 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-02b : POST sans description renvoie une description vide[32m 11[2mms[22m[39m
+[31m   → expected 500 to be 201 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-03 : POST avec titre vide renvoie 400 sans écriture[32m 7[2mms[22m[39m
+[31m   → expected 500 to be 400 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-04 : POST avec priorité hors liste renvoie 400 sans écriture[32m 11[2mms[22m[39m
+[31m   → expected 500 to be 400 // Object.is equality[39m
+[0mPUT /api/tasks/6b1befe5ac09bbebd4eb9aa8 [31m500[0m 1.073 ms - 25[0m
+[0mPUT /api/tasks/abc [33m400[0m 0.145 ms - 27[0m
+[0mPUT /api/tasks/6b1befe4ac09bbebd4eb9aa1 [31m500[0m 0.900 ms - 25[0m
+[0mDELETE /api/tasks/6b1befe5ac09bbebd4eb9aa9 [32m204[0m 2.430 ms - -[0m
+[0mDELETE /api/tasks/6b1befe4ac09bbebd4eb9aa1 [32m204[0m 1.053 ms - -[0m
+[90mstderr[2m | test/integration/tasks.api.test.js[2m > [22m[2mAPI /api/tasks — TC-I[2m > [22m[2mTC-I-10 : JSON mal formé renvoie 400 sans écriture
+[22m[39m[BUG-ERROR] Unexpected end of JSON input
+
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-05 : PUT valide renvoie 200 et met à jour les champs[32m 12[2mms[22m[39m
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-06 : PUT conserve createdAt et actualise updatedAt (dates serveur)[32m 6[2mms[22m[39m
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-07 : identifiant mal formé donne 400, identifiant inconnu donne 404[32m 8[2mms[22m[39m
+[31m   → expected 500 to be 404 // Object.is equality[39m
+ [32m✓[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-08 : DELETE existant renvoie 204 sans corps et supprime le document[32m 9[2mms[22m[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-09 : DELETE sur un identifiant inconnu renvoie 404[32m 5[2mms[22m[39m
+[31m   → expected 204 to be 404 // Object.is equality[39m
+ [31m×[39m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-10 : JSON mal formé renvoie 400 sans écriture[32m 5[2mms[22m[39m
+[31m   → expected 200 to be 400 // Object.is equality[39m
+[90mstderr[2m | test/security/injection.test.js
+[22m[39mgetPath: MongoMemoryServer: Possible version conflict
+  SystemBinary version: "7.0.14"
+  Requested version:    "8.2.6"
+
+  Using SystemBinary!
+
+[0mPOST /api/tasks [32m201[0m 11.982 ms - 150[0m
+[0mPUT /api/tasks/6b1befe6aedebd8f4697387d [31m500[0m 11.225 ms - 25[0m
+ [31m×[39m test/security/injection.test.js[2m > [22mTC-S-01 — entrée invalide rejetée sans modification des données[2m > [22mrefuse les données invalides sans rien écrire en base[32m 55[2mms[22m[39m
+[31m   → expected 201 to be 400 // Object.is equality[39m
+ [31m×[39m test/security/injection.test.js[2m > [22mTC-S-01 — entrée invalide rejetée sans modification des données[2m > [22mignore les champs serveur injectés lors d'un PUT[32m 20[2mms[22m[39m
+[31m   → expected 500 to be 200 // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-01 : accepte un titre non vide et une priorité valide[32m 8[2mms[22m[39m
+[31m   → expected undefined to be true // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-02 : refuse un titre absent[32m 1[2mms[22m[39m
+[31m   → expected undefined to be false // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-03 : refuse un titre composé uniquement d'espaces[32m 1[2mms[22m[39m
+[31m   → expected undefined to be false // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-04 : refuse une priorité hors de la liste low/medium/high[32m 1[2mms[22m[39m
+[31m   → expected undefined to be false // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-05 : refuse une priorité absente[32m 1[2mms[22m[39m
+[31m   → expected undefined to be false // Object.is equality[39m
+ [31m×[39m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-06 : accepte une description absente ou vide[32m 1[2mms[22m[39m
+[31m   → expected undefined to be true // Object.is equality[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 17 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-02 : POST valide renvoie 201, les champs attendus et persiste
+[31m[1mAssertionError[22m: expected 500 to be 201 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m37:24[22m[39m
+    [90m 35|[39m       .send({ title: 'Préparer le rapport', priority: 'medium', descri…
+    [90m 36|[39m
+    [90m 37|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m201[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 38|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mtitle)[33m.[39m[34mtoBe[39m([32m'Préparer le rapport'[39m)[33m;[39m
+    [90m 39|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mpriority)[33m.[39m[34mtoBe[39m([32m'medium'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-02b : POST sans description renvoie une description vide
+[31m[1mAssertionError[22m: expected 500 to be 201 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 201[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m54:24[22m[39m
+    [90m 52|[39m       [33m.[39m[34msend[39m({ title[33m:[39m [32m'Sans description'[39m[33m,[39m priority[33m:[39m [32m'low'[39m })[33m;[39m
+    [90m 53|[39m
+    [90m 54|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m201[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 55|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mdescription)[33m.[39m[34mtoBe[39m([32m''[39m)[33m;[39m
+    [90m 56|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-03 : POST avec titre vide renvoie 400 sans écriture
+[31m[1mAssertionError[22m: expected 500 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m63:24[22m[39m
+    [90m 61|[39m       [33m.[39m[34msend[39m({ title[33m:[39m [32m'   '[39m[33m,[39m priority[33m:[39m [32m'medium'[39m })[33m;[39m
+    [90m 62|[39m
+    [90m 63|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 64|[39m     [34mexpect[39m([35mtypeof[39m res[33m.[39mbody[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m 65|[39m     [34mexpect[39m([35mawait[39m [34mcountTasks[39m())[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-04 : POST avec priorité hors liste renvoie 400 sans écriture
+[31m[1mAssertionError[22m: expected 500 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m73:24[22m[39m
+    [90m 71|[39m       [33m.[39m[34msend[39m({ title[33m:[39m [32m'Tâche'[39m[33m,[39m priority[33m:[39m [32m'urgent'[39m })[33m;[39m
+    [90m 72|[39m
+    [90m 73|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 74|[39m     [34mexpect[39m([35mawait[39m [34mcountTasks[39m())[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+    [90m 75|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-05 : PUT valide renvoie 200 et met à jour les champs
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m84:24[22m[39m
+    [90m 82|[39m       .send({ title: 'Titre modifié', priority: 'high', description: '…
+    [90m 83|[39m
+    [90m 84|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 85|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mtitle)[33m.[39m[34mtoBe[39m([32m'Titre modifié'[39m)[33m;[39m
+    [90m 86|[39m     [34mexpect[39m(res[33m.[39mbody[33m.[39mpriority)[33m.[39m[34mtoBe[39m([32m'high'[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-06 : PUT conserve createdAt et actualise updatedAt (dates serveur)
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m105:24[22m[39m
+    [90m103|[39m       })[33m;[39m
+    [90m104|[39m
+    [90m105|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m106|[39m
+    [90m107|[39m     [35mconst[39m [stored] [33m=[39m [35mawait[39m [34mallTasks[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-07 : identifiant mal formé donne 400, identifiant inconnu donne 404
+[31m[1mAssertionError[22m: expected 500 to be 404 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m121:28[22m[39m
+    [90m119|[39m       [33m.[39m[34mput[39m([32m`/api/tasks/[39m[36m${[39m[33mUNKNOWN_ID[39m[36m}[39m[32m`[39m)
+    [90m120|[39m       [33m.[39m[34msend[39m({ title[33m:[39m [32m'Tâche'[39m[33m,[39m priority[33m:[39m [32m'low'[39m })[33m;[39m
+    [90m121|[39m     [34mexpect[39m(unknown[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m   |[39m                            [31m^[39m
+    [90m122|[39m     [34mexpect[39m([35mtypeof[39m unknown[33m.[39mbody[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m123|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-09 : DELETE sur un identifiant inconnu renvoie 404
+[31m[1mAssertionError[22m: expected 204 to be 404 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 404[39m
+[31m+ 204[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m140:24[22m[39m
+    [90m138|[39m     [35mconst[39m res [33m=[39m [35mawait[39m [34mrequest[39m(app)[33m.[39m[35mdelete[39m([32m`/api/tasks/[39m[36m${[39m[33mUNKNOWN_ID[39m[36m}[39m[32m`[39m)[33m;[39m
+    [90m139|[39m
+    [90m140|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m404[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m141|[39m     [34mexpect[39m([35mtypeof[39m res[33m.[39mbody[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m142|[39m     [34mexpect[39m([35mawait[39m [34mcountTasks[39m())[33m.[39m[34mtoBe[39m([34m1[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/integration/tasks.api.test.js[2m > [22mAPI /api/tasks — TC-I[2m > [22mTC-I-10 : JSON mal formé renvoie 400 sans écriture
+[31m[1mAssertionError[22m: expected 200 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 200[39m
+
+[36m [2m❯[22m test/integration/tasks.api.test.js:[2m151:24[22m[39m
+    [90m149|[39m       [33m.[39m[34msend[39m([32m'{"title":'[39m)[33m;[39m
+    [90m150|[39m
+    [90m151|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m152|[39m     [34mexpect[39m([35mtypeof[39m res[33m.[39mbody[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m153|[39m     [34mexpect[39m([35mawait[39m [34mcountTasks[39m())[33m.[39m[34mtoBe[39m([34m0[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/security/injection.test.js[2m > [22mTC-S-01 — entrée invalide rejetée sans modification des données[2m > [22mrefuse les données invalides sans rien écrire en base
+[31m[1mAssertionError[22m: expected 201 to be 400 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 400[39m
+[31m+ 201[39m
+
+[36m [2m❯[22m test/security/injection.test.js:[2m46:26[22m[39m
+    [90m 44|[39m     [35mfor[39m ([35mconst[39m payload [35mof[39m invalidPayloads) {
+    [90m 45|[39m       [35mconst[39m res [33m=[39m [35mawait[39m [34mrequest[39m(app)[33m.[39m[34mpost[39m([32m'/api/tasks'[39m)[33m.[39m[34msend[39m(payload)[33m;[39m
+    [90m 46|[39m       [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m400[39m)[33m;[39m
+    [90m   |[39m                          [31m^[39m
+    [90m 47|[39m       [34mexpect[39m([35mtypeof[39m res[33m.[39mbody[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m 48|[39m       [34mexpect[39m([34mexposesStack[39m(res[33m.[39mbody))[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/security/injection.test.js[2m > [22mTC-S-01 — entrée invalide rejetée sans modification des données[2m > [22mignore les champs serveur injectés lors d'un PUT
+[31m[1mAssertionError[22m: expected 500 to be 200 // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 200[39m
+[31m+ 500[39m
+
+[36m [2m❯[22m test/security/injection.test.js:[2m70:24[22m[39m
+    [90m 68|[39m       })[33m;[39m
+    [90m 69|[39m
+    [90m 70|[39m     [34mexpect[39m(res[33m.[39mstatus)[33m.[39m[34mtoBe[39m([34m200[39m)[33m;[39m
+    [90m   |[39m                        [31m^[39m
+    [90m 71|[39m
+    [90m 72|[39m     [35mconst[39m [stored] [33m=[39m [35mawait[39m [34mallTasks[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-01 : accepte un titre non vide et une priorité valide
+[31m[1mAssertionError[22m: expected undefined to be true // Object.is equality[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m15:23[22m[39m
+    [90m 13|[39m       description[33m:[39m [32m'Relire les annexes'[39m
+    [90m 14|[39m     })[33m;[39m
+    [90m 15|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mtrue[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 16|[39m   })[33m;[39m
+    [90m 17|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-02 : refuse un titre absent
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m20:23[22m[39m
+    [90m 18|[39m   [34mit[39m([32m'TC-U-02 : refuse un titre absent'[39m[33m,[39m () [33m=>[39m {
+    [90m 19|[39m     [35mconst[39m result [33m=[39m [34mvalidateTaskPayload[39m({ priority[33m:[39m [32m'low'[39m })[33m;[39m
+    [90m 20|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 21|[39m     [34mexpect[39m([35mtypeof[39m result[33m.[39merror)[33m.[39m[34mtoBe[39m([32m'string'[39m)[33m;[39m
+    [90m 22|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-03 : refuse un titre composé uniquement d'espaces
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m26:23[22m[39m
+    [90m 24|[39m   [34mit[39m([32m'TC-U-03 : refuse un titre composé uniquement d\'espaces'[39m[33m,[39m () [33m=>[39m {
+    [90m 25|[39m     const result = validateTaskPayload({ title: '   ', priority: 'high…
+    [90m 26|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 27|[39m   })[33m;[39m
+    [90m 28|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-04 : refuse une priorité hors de la liste low/medium/high
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m31:23[22m[39m
+    [90m 29|[39m   it('TC-U-04 : refuse une priorité hors de la liste low/medium/high',…
+    [90m 30|[39m     const result = validateTaskPayload({ title: 'Tâche', priority: 'ur…
+    [90m 31|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 32|[39m   })[33m;[39m
+    [90m 33|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-05 : refuse une priorité absente
+[31m[1mAssertionError[22m: expected undefined to be false // Object.is equality[39m
+
+[32m- Expected:[39m
+false
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m36:23[22m[39m
+    [90m 34|[39m   [34mit[39m([32m'TC-U-05 : refuse une priorité absente'[39m[33m,[39m () [33m=>[39m {
+    [90m 35|[39m     [35mconst[39m result [33m=[39m [34mvalidateTaskPayload[39m({ title[33m:[39m [32m'Tâche'[39m })[33m;[39m
+    [90m 36|[39m     [34mexpect[39m(result[33m.[39mok)[33m.[39m[34mtoBe[39m([35mfalse[39m)[33m;[39m
+    [90m   |[39m                       [31m^[39m
+    [90m 37|[39m   })[33m;[39m
+    [90m 38|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/17]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m test/unit/validation.test.js[2m > [22mvalidateTaskPayload — TC-U[2m > [22mTC-U-06 : accepte une description absente ou vide
+[31m[1mAssertionError[22m: expected undefined to be true // Object.is equality[39m
+
+[32m- Expected:[39m
+true
+
+[31m+ Received:[39m
+undefined
+
+[36m [2m❯[22m test/unit/validation.test.js:[2m40:73[22m[39m
+    [90m 38|[39m
+    [90m 39|[39m   [34mit[39m([32m'TC-U-06 : accepte une description absente ou vide'[39m[33m,[39m () [33m=>[39m {
+    [90m 40|[39m     expect(validateTaskPayload({ title: 'Tâche', priority: 'low' }).ok…
+    [90m   |[39m                                                                         [31m^[39m
+    [90m 41|[39m     expect(validateTaskPayload({ title: 'Tâche', priority: 'high', des…
+    [90m 42|[39m   })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/17]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m17 failed[39m[22m[2m | [22m[1m[32m2 passed[39m[22m[90m (19)[39m
+[2m   Start at [22m 13:43:16
+[2m   Duration [22m 2.81s[2m (tests 64%, import 34%, transform 1%, worker 1%)[22m
+
+
+# Code de sortie : 1
