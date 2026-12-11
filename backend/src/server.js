@@ -16,7 +16,7 @@ app.use('/api/tasks', tasksRouter);
 app.use((err, req, res, next) => {
   console.error('[ERROR]', err?.message);
   const status = err?.status || err?.statusCode || 500;
-  const message = status >= 500 ? 'Internal server error' : (err?.message || 'Bad request');
+  const message = status >= 500 ? 'erreur interne du serveur' : (err?.message || 'requête invalide');
   return res.status(status).json({ error: message });
 });
 

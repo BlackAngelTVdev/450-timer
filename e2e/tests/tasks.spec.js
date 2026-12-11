@@ -51,6 +51,14 @@ test('TC-E-03 : modifier une tâche depuis l\'interface persiste le nouveau titr
 
   await page.goto('/');
   await listItems(page).filter({ hasText: 'Tâche initiale' }).getByRole('button', { name: 'Modifier' }).click();
+
+  // CR-6 : l'erreur de la modification s'affiche dans la ligne concernée,
+  // pas au-dessus de la liste.
+  await page.locator('li.item input').first().fill('   ');
+  await page.getByRole('button', { name: 'Enregistrer' }).click();
+  await expect(listItems(page).first().locator('.error')).toBeVisible();
+  await expect(page.locator('.list > .error')).toHaveCount(0);
+
   await page.locator('li.item input').first().fill('Titre corrigé');
   await page.getByRole('button', { name: 'Enregistrer' }).click();
 
@@ -93,7 +101,12 @@ test('TC-E-05 : libellés français et charte graphique respectée', async ({ pa
   expect(buttonStyle.fontFamily).toContain('Arial');
   expect(buttonStyle.fontSize).toBe('14px');
 
+  // Survol du bouton principal : #0056b3 (annexe A)
+  await addButton(page).hover();
+  await expect(addButton(page)).toHaveCSS('background-color', 'rgb(0, 86, 179)');
+
   // Erreurs : texte #c1121f sur fond #ffeef0 (annexe A)
+  await page.mouse.move(0, 0);
   await titleInput(page).fill('');
   await addButton(page).click();
   const errorStyle = await page.locator('#errors').evaluate((el) => {

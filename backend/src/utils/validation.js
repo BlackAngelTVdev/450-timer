@@ -8,21 +8,21 @@ export const PRIORITIES = ['low', 'medium', 'high'];
  */
 export function validateTaskPayload(payload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-    return { ok: false, error: 'payload must be an object' };
+    return { ok: false, error: 'le corps de la requête doit être un objet' };
   }
 
   const { title, priority, description } = payload;
 
   if (typeof title !== 'string' || title.trim().length === 0) {
-    return { ok: false, error: 'title is required' };
+    return { ok: false, error: 'le titre est obligatoire' };
   }
 
   if (!PRIORITIES.includes(priority)) {
-    return { ok: false, error: 'priority must be low, medium or high' };
+    return { ok: false, error: 'la priorité doit être low, medium ou high' };
   }
 
   if (description !== undefined && description !== null && typeof description !== 'string') {
-    return { ok: false, error: 'description must be a string' };
+    return { ok: false, error: 'la description doit être une chaîne de caractères' };
   }
 
   return {

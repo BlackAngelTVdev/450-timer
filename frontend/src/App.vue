@@ -21,7 +21,7 @@
 
     <section class="list">
       <h2>Tâches</h2>
-      <div v-if="listError" class="error">Erreur : {{ listError }}</div>
+      <div v-if="loadError" class="error">Erreur : {{ loadError }}</div>
       <ul v-if="tasks.length">
         <li v-for="task in tasks" :key="task._id" class="item">
           <template v-if="editId === task._id">
@@ -40,6 +40,7 @@
               <button class="btn-primary" @click="saveEdit(task)">Enregistrer</button>
               <button class="btn-secondary" @click="cancelEdit">Annuler</button>
             </div>
+            <div v-if="rowError.id === task._id" class="error">Erreur : {{ rowError.message }}</div>
           </template>
           <template v-else>
             <div>
@@ -50,6 +51,7 @@
               <button class="btn-primary" @click="startEdit(task)">Modifier</button>
               <button class="btn-danger" @click="deleteTask(task)">Supprimer</button>
             </div>
+            <div v-if="rowError.id === task._id" class="error">Erreur : {{ rowError.message }}</div>
           </template>
         </li>
       </ul>
@@ -66,7 +68,10 @@ const PRIORITY_LABELS = { low: 'Faible', medium: 'Moyenne', high: 'Élevée' }
 
 const tasks = ref([])
 const error = ref('')
-const listError = ref('')
+const loadError = ref('')
+// CR-6 : l'erreur d'une ligne (modification, suppression) s'affiche dans cette
+// ligne, sous les actions concernées, et non au-dessus de la liste.
+const rowError = ref({ id: null, message: '' })
 const saving = ref(false)
 const form = ref({ title: '', priority: 'medium', description: '' })
 const editId = ref(null)
@@ -81,9 +86,9 @@ async function loadTasks() {
     const res = await fetch(API)
     if (!res.ok) throw new Error('load failed')
     tasks.value = await res.json()
-    error.value = ''
+    loadError.value = ''
   } catch (e) {
-    error.value = 'impossible de charger les tâches'
+    loadError.value = 'impossible de charger les tâches'
   }
 }
 
@@ -121,20 +126,21 @@ async function createTask() {
 }
 
 function startEdit(task) {
-  listError.value = ''
+  rowError.value = { id: null, message: '' }
   editId.value = task._id
   edit.value = { title: task.title, priority: task.priority, description: task.description || '' }
 }
 
 function cancelEdit() {
+  rowError.value = { id: null, message: '' }
   editId.value = null
   edit.value = { title: '', priority: 'medium', description: '' }
 }
 
 async function saveEdit(task) {
-  listError.value = ''
+  rowError.value = { id: null, message: '' }
   if (!edit.value.title.trim()) {
-    listError.value = 'le titre est obligatoire'
+    rowError.value = { id: task._id, message: 'le titre est obligatoire' }
     return
   }
 
@@ -147,29 +153,30 @@ async function saveEdit(task) {
     })
     const payload = await res.json().catch(() => ({}))
     if (!res.ok) {
-      listError.value = payload.error || 'la modification a échoué'
+      rowError.value = { id: task._id, message: payload.error || 'la modification a échoué' }
       return
     }
     const index = tasks.value.findIndex((item) => item._id === task._id)
     if (index !== -1) tasks.value[index] = payload
     editId.value = null
   } catch (e) {
-    listError.value = 'impossible de joindre le serveur'
+    rowError.value = { id: task._id, message: 'impossible de joindre le serveur' }
   }
 }
 
 async function deleteTask(task) {
-  listError.value = ''
+  rowError.value = { id: null, message: '' }
   try {
     // B-10 : méthode DELETE (le GET ne supprimait rien)
     const res = await fetch(`${API}/${task._id}`, { method: 'DELETE' })
     if (!res.ok) {
-      listError.value = 'la suppression a échoué'
+      const payload = await res.json().catch(() => ({}))
+      rowError.value = { id: task._id, message: payload.error || 'la suppression a échoué' }
       return
     }
     tasks.value = tasks.value.filter((item) => item._id !== task._id)
   } catch (e) {
-    listError.value = 'impossible de joindre le serveur'
+    rowError.value = { id: task._id, message: 'impossible de joindre le serveur' }
   }
 }
 
@@ -191,7 +198,8 @@ input, select, textarea, button { font-family: inherit; font-size: 14px }
 .btn-secondary { background: #e9ecef; color: #000; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; cursor: pointer }
 .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); border-radius: 8px; padding: 8px 12px; cursor: pointer }
 .error { color: #c1121f; background: #ffeef0; border-radius: 8px; padding: 8px 12px; margin-top: 8px }
-.list .item { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; color: #000; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px }
+.list .item { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; background: #fff; color: #000; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px }
+.list .item .error { width: 100% }
 .title { font-weight: 600 } .actions { display: flex; gap: 8px } .empty { color: var(--muted); font-style: italic }
 .desc { margin: 6px 0 0; color: #333 }
 </style>
