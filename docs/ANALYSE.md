@@ -20,7 +20,7 @@ l'étape 2 (« Analyser les anomalies ») du cahier des charges.
 | OS | FWS Linux (base Arch-like), pas d'`apt`, `sudo` protégé par mot de passe |
 | Node.js / npm | `v26.13.1` / `12.2.3` |
 | MongoDB | 7.0.14, binaire local dans `.tools/mongodb`, données dans `.data/mongo`, écoute `127.0.0.1:27017` |
-| Navigateur | aucun navigateur installé lors de l'analyse (Chrome absent) ; **Chromium 159 installé le 02.12.2026** dans `.tools/playwright`, ce qui permet depuis les parcours d'interface et les captures réelles (`P-11`…`P-28`, 03.12.2026) |
+| Navigateur | aucun navigateur installé lors de l'analyse (Chrome absent) ; **Chromium 159 installé le 02.12.2026** dans `.tools/playwright`, ce qui permet depuis les parcours d'interface et les captures réelles (`P-11`…`P-28`, 04.12.2026) |
 | Ports | API `3000`, interface `5173` (proxy Vite `/api` → `3000`), MongoDB `27017` |
 | Dépôt | https://github.com/BlackAngelTVdev/450-timer, branche `main`, tag `v0-initial` |
 
@@ -340,7 +340,7 @@ await fetch(`${API}/${removed[0]?._id}`, { method:'GET' }) // suppression en GET
   le jeu de données de référence a été inséré directement en base de test.
 - Les tests de performance et de sécurité ne relèvent pas de l'étape 2 (`TESTING.md` §10).
 
-## 4.1 Captures d'écran réelles (ajout du 03.12.2026)
+## 4.1 Captures d'écran réelles (ajout du 04.12.2026)
 
 Chromium 159 a été installé dans le projet (`.tools/playwright`) et piloté par
 `e2e/capture-evidence.mjs`, sur l'application réellement démarrée :

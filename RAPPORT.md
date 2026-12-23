@@ -180,7 +180,7 @@ interface en anglais, styles hors charte).
 
 ### 3.2 Anomalies observées avant les tests automatisés
 
-14 anomalies confirmées au total : B-01 à B-13 du 25 au 27.11.2026, puis B-14 le 03.12.2026
+14 anomalies confirmées au total : B-01 à B-13 du 25 au 27.11.2026, puis B-14 le 04.12.2026
 lors de la vérification visuelle de l'interface. Le tableau donne l'essentiel de chaque
 reproduction ; les fiches complètes (préconditions, environnement, transcription des échanges)
 sont dans `docs/ANALYSE.md` §3.
@@ -596,7 +596,7 @@ journaux bruts listés ci-dessus sont dans `preuves/`.
 
 Dates et versions : campagne finale du 11.12.2026, **initiale puis corrigée**, la version
 initiale étant extraite du tag `v0-initial` par `scripts/campagne-initiale.sh` (worktree Git,
-mêmes tests, mêmes attendus). Captures d'écran du 03.12.2026 et vérifications de code du
+mêmes tests, mêmes attendus). Captures d'écran du 04.12.2026 et vérifications de code du
 11.12.2026 (commit `acb886b`).
 
 ---
@@ -721,7 +721,7 @@ Couverture : 78,7 % toutes fichiers ; 79,74 % du code applicatif `src/`.
 
 ### 8.3 Vérification visuelle avant/après
 
-Les captures d'écran réelles du 03.12.2026 (`e2e/capture-evidence.mjs`, Chromium 1280×800)
+Les captures d'écran réelles du 04.12.2026 (`e2e/capture-evidence.mjs`, Chromium 1280×800)
 documentent les anomalies d'interface et leur correction sur la même application, même jeu de
 données. Chaque colonne est une capture non retouchée ; les 18 images sont reproduites en
 entier dans l'annexe §10.2.

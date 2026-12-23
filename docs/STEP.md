@@ -98,7 +98,7 @@ la colonne « Reproduit » doit être remplie uniquement avec une preuve (requê
 | B-11 | mises à jour optimistes sans vérifier `res.ok` → succès affiché malgré l'échec | CR-4 | ☑ recoupement code + P-01 | Élevée | Haute | P-10 |
 | B-12 | libellés en anglais et priorités non traduites (low/medium/high) | CR-3 | ☑ lecture du code | Faible | Moyenne | P-10 |
 | B-13 | charte non respectée (couleurs des boutons, police, format d'erreur) | CR-6 | ☑ lecture du code | Faible | Basse | P-10 |
-| B-14 | liste jamais chargée au démarrage (aucun `onMounted`) | CR-1 | ☑ capture `P-21` — 03.12.2026 | Moyenne | Moyenne | P-21 |
+| B-14 | liste jamais chargée au démarrage (aucun `onMounted`) | CR-1 | ☑ capture `P-21` — 04.12.2026 | Moyenne | Moyenne | P-21 |
 
 **Fiches détaillées, transcriptions des requêtes et tableau récapitulatif : `ANALYSE.md`.**
 Toutes les reproductions API ont été faites sur une base isolée `tasktimer_test` (port `3001`),
@@ -122,7 +122,7 @@ Pour chaque anomalie confirmée, produire une fiche avec : identifiant, environn
 préconditions, étapes, données, résultat attendu, résultat observé, preuve, gravité, priorité.
 
 - [x] B-01 à B-14 : statut « reproduit / infirmé / non testable » renseigné — B-01 à B-13 du
-  25 au 27.11.2026, B-14 le 03.12.2026 ; 14/14 reproduites ou confirmées, 0 infirmée
+  25 au 27.11.2026, B-14 le 04.12.2026 ; 14/14 reproduites ou confirmées, 0 infirmée
 - [x] Fiches de reproduction rédigées pour chaque anomalie confirmée — `ANALYSE.md` §3 (14 fiches)
 - [x] **Aucune correction** apportée au code à ce stade — seul ajout : `ANALYSE.md` (documentation)
 - [x] Tableau d'analyse initiale exporté (PDF ou Markdown) et joint au rapport — `ANALYSE.md` §5

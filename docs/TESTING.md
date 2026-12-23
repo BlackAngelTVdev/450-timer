@@ -82,7 +82,7 @@ Objectifs mesurables :
 ## 4. Risques, impacts et liens avec les anomalies
 
 Statut des anomalies : **14 anomalies sur 14 reproduites ou confirmées** — B-01 à B-13 du
-25 au 27.11.2026, B-14 confirmée visuellement le 03.12.2026 lors de la vérification de
+25 au 27.11.2026, B-14 confirmée visuellement le 04.12.2026 lors de la vérification de
 l'interface. Aucune n'a été infirmée. Les fiches détaillées, les requêtes et les réponses
 observées sont dans `ANALYSE.md`. Un identifiant `B-xx` ne change plus jusqu'à la fin du projet.
 
