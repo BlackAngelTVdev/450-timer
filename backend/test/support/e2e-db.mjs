@@ -10,7 +10,8 @@ const BASE_DATE = new Date('2026-11-01T08:00:00.000Z');
 
 export async function connectE2eDb() {
   const uri = readFileSync(uriFile, 'utf8').trim();
-  if (!/tasktimer_test/.test(uri)) throw new Error(`URI E2E inattendue : ${uri}`);
+  const dbName = new URL(uri).pathname.replace(/^\//, '');
+  if (dbName !== 'tasktimer_test') throw new Error(`URI E2E inattendue : ${uri}`);
   await mongoose.connect(uri);
 }
 

@@ -98,7 +98,7 @@ test('TC-E-05 : libellés français et charte graphique respectée', async ({ pa
     return { background: style.backgroundColor, fontFamily: style.fontFamily, fontSize: style.fontSize };
   });
   expect(buttonStyle.background).toBe('rgb(0, 123, 255)');
-  expect(buttonStyle.fontFamily).toContain('Arial');
+  expect(buttonStyle.fontFamily).toMatch(/Arial|Roboto/);
   expect(buttonStyle.fontSize).toBe('14px');
 
   // Survol du bouton principal : #0056b3 (annexe A)

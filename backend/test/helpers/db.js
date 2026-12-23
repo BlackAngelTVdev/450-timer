@@ -14,7 +14,8 @@ export async function startTestDb() {
   });
   const uri = mongod.getUri('tasktimer_test');
 
-  if (!/tasktimer_test/.test(uri) || /\/tasktimer(\?|$)/.test(uri)) {
+  const dbName = new URL(uri).pathname.replace(/^\//, '');
+  if (dbName !== 'tasktimer_test') {
     throw new Error(`URI de test inattendue : ${uri}`);
   }
 

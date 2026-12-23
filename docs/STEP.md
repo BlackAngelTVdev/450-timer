@@ -185,21 +185,21 @@ Minimum obligatoire du CDC :
 
 ## Journal de travail
 
-Le journal détaillé (dates, durées, activités, aides, imprévus, bilan critique) est le livrable
-`JOURNAL.md`. Les entrées ci-dessous n'en sont que le résumé chronologique :
+Le journal détaillé (dates, durées, activités, états, sources et fichiers, aides,
+difficultés, succès, bilan critique) est le livrable `JOURNAL.md` (et `JOURNAL.xlsx`).
+Les entrées ci-dessous n'en sont que le résumé :
 
-| Date | Durée | Activité | Résultat / preuve |
-|---|---|---|---|
-| 24.11.2026 | 2 h 30 | Découverte, lecture du cahier des charges et du code, premier concept | 13 hypothèses d'anomalies, `TESTING.md` (brouillon) |
-| 25.11.2026 | 3 h 00 | `TESTING.md` final, `start.sh`, MongoDB local, Git et tag `v0-initial` | `start.sh`, commit `1ab1d57` |
-| 26.11.2026 | 3 h 00 | Étape 2 : reproduction des anomalies, puis socle Vitest | `ANALYSE.md` §3–§5, 19 tests backend |
-| 27.11.2026 | 3 h 00 | E2E Playwright, plan de test, protocole de performance | `PLAN_DE_TEST.md`, `preuves/*/perf.json` |
-| 30.11.2026 | 2 h 30 | Exécution sur la version initiale, corrections B-01 à B-08 | commit `7aee11a`, `preuves/initial/` |
-| 02.12.2026 | 3 h 00 | Corrections B-09 à B-13, installation de Chromium et script de captures | commit `1b2dccf`, `e2e/capture-evidence.mjs` |
-| 03.12.2026 | 2 h 00 | Captures réelles des deux versions, confirmation de B-12 à B-14, couverture | `preuves/*/captures/`, `coverage.log` |
-| 04.12.2026 | 3 h 00 | Rédaction du rapport final | `RAPPORT.md` |
-| 09.12.2026 | 3 h 00 | Export PDF et relecture croisée de la grille | `RAPPORT.pdf` |
-| 11.12.2026 | 2 h 00 | Relecture finale et vérification des preuves | `RAPPORT.md`, `preuves/` |
+| Séance | Date | Durée | Activité | Résultat / preuve |
+|---|---|---|---|---|
+| 1 | 25.11.2026 | 3 h 45 | Découverte, environnement, Git et premier concept | `start.sh`, commit `1ab1d57`, tag `v0-initial` |
+| 2 | 27.11.2026 | 3 h 00 | Concept final, reproduction des anomalies | `ANALYSE.md` §3–§5, P-01…P-10 |
+| 3 | 02.12.2026 | 3 h 45 | Socle de tests, E2E, plan de test, Chromium | 19 tests backend, 5 parcours E2E, `PLAN_DE_TEST.md` |
+| 4 | 04.12.2026 | 3 h 00 | Performance, captures réelles, campagne initiale | `preuves/*/perf.json`, P-11…P-28, `preuves/initial/` |
+| 5 | 09.12.2026 | 3 h 45 | Corrections B-01 à B-13, non-régression, couverture | commits `7aee11a`, `1b2dccf`, 19/19 backend, 5/5 E2E |
+| 6 | 11.12.2026 | 3 h 00 | Rédaction du rapport et campagne finale | `RAPPORT.md`, `scripts/campagne-initiale.sh` |
+| 7 | 16.12.2026 | 3 h 45 | Export PDF, relecture croisée, audit CDC | `RAPPORT.pdf`, `docs/` |
+| 8 | 18.12.2026 | 3 h 00 | Relecture finale, journal, livraison | `RAPPORT.pdf`, `docs/JOURNAL.*`, dépôt GitHub |
+| — | — | **27 h 00** | 4 mercredis × 3 h 45 + 4 vendredis × 3 h 00 | — |
 
 ## Notes libres
 

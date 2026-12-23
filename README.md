@@ -5,14 +5,14 @@ analyse des anomalies de la version fournie (`v0-initial`), concept et plan de t
 automatisation, exécution avant/après correction, corrections et vérification.
 
 Dépôt : https://github.com/BlackAngelTVdev/450-timer (branche `main`, tag `v0-initial`).
-Version corrigée et documentée : `main`, 11.12.2026.
+Version corrigée et documentée : `main`, 18.12.2026.
 
 ## Résultats en un coup d'œil
 
 | Version | Backend (19 tests) | E2E (5 parcours) | Performance `GET /api/tasks` | Couverture |
 |---|---|---|---|---|
 | `v0-initial` | 2 réussis / 17 échoués | 0 / 5 | p95 71,27 ms, 0 % d'erreur | non mesurée |
-| corrigée | **19 / 19** | **5 / 5** | p95 72,58 ms, 0 % d'erreur | **78,7 %** des instructions (toutes fichiers) |
+| corrigée | **19 / 19** | **5 / 5** | p95 72,58 ms, 0 % d'erreur | **79,74 %** du code applicatif `src/` (78,7 % toutes fichiers) |
 
 La performance est équivalente sur les deux versions (seuil fixé à 300 ms) : les corrections
 étaient fonctionnelles, pas de tenue en charge. Mesures du 11.12.2026.
@@ -95,7 +95,7 @@ dans les documents sont relatifs à la racine du dépôt.
 | `docs/TESTING.md` | concept et stratégie de test : objectifs, périmètre, risques, niveaux, outils, critères d'entrée/sortie |
 | `docs/PLAN_DE_TEST.md` | plan de test : 24 cas détaillés avec résultats avant/après et preuves |
 | `docs/ANALYSE.md` | rapport de mise en place et analyse initiale : 14 fiches d'anomalies, preuves P-01…P-28 |
-| `docs/JOURNAL.md` | journal de travail : dates, durées, activités, aides, imprévus, bilan critique |
+| `docs/JOURNAL.md` / `docs/JOURNAL.xlsx` | journal de travail : dates, durées, activités, états, aides, difficultés, succès, bilan critique |
 | `docs/STEP.md` | suivi d'avancement par étape du cahier des charges |
 
 ## Structure

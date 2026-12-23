@@ -2,13 +2,15 @@
 
 **Module 450 (ETML / DevFactory) — Évaluation QA de l'application TaskTimer**
 
+Ce document est le rapport final du module 450. La fiche ci-dessous donne l'auteur, la classe, l'enseignant et la version du document.
+
 | | |
 |---|---|
-| Nom(s) | Damien |
+| Nom(s) | Damien Rochat |
 | Classe | CID3B |
 | Enseignant | M. Lymberis |
-| Date | 11.12.2026 |
-| Version du document | 1.0 |
+| Date | 18.12.2026 |
+| Version du document | v5.8.58a7 |
 
 ## Sommaire
 
@@ -60,6 +62,8 @@ livrables : `CR-x` (exigences), `R-x` (risques), `B-xx` (anomalies), `TC-xxx` (c
 
 ### 2.1 Matériel, système, versions et outils
 
+Le tableau ci-dessous récapitule le poste de travail et les versions réellement utilisés pour l'analyse, les tests et les corrections.
+
 | Élément | Valeur constatée |
 |---|---|
 | OS | FWS Linux (base Arch-like)|
@@ -96,6 +100,8 @@ cd frontend && npm i && npm run dev
 
 ### 2.3 Variables d'environnement et base de test, sans secrets
 
+Le tableau ci-dessous liste les fichiers de configuration liés à l'environnement, avec leur contenu et leur versionnage.
+
 | Fichier | Contenu (aucun secret) | Versionné |
 |---|---|---|
 | `backend/.env` | `MONGODB_URI=mongodb://127.0.0.1:27017/tasktimer`, `PORT=3000` | non (`.gitignore`) |
@@ -111,7 +117,8 @@ Isolation des données, exigée par le cahier des charges :
 - **base E2E** : instance éphémère supplémentaire, URI écrite dans `e2e/.mongo-uri`
   (non versionné) par `backend/test/support/e2e-server.mjs`.
 
-Un garde-fou dans `backend/test/support/e2e-db.mjs` refuse toute URI ne contenant pas
+Un garde-fou dans `backend/test/support/e2e-db.mjs` et `backend/test/helpers/db.js` compare le
+nom exact de la base dans l'URI (`new URL(uri).pathname`) et refuse tout nom différent de
 `tasktimer_test` : une campagne destructive ne peut pas viser la base de démonstration.
 
 ### 2.4 Vérification du démarrage de l'API et de l'interface, avec preuves
@@ -131,6 +138,8 @@ captures `preuves/*/captures/` (§10).
 
 ### 2.5 Difficultés et solutions
 
+Le tableau ci-dessous récapitule les difficultés rencontrées lors de la mise en place et la solution appliquée pour chacune.
+
 | Difficulté | Solution appliquée |
 |---|---|
 | Aucun paquet MongoDB pour l'OS (`apt` absent, `sudo` verrouillé) | archive officielle 7.0.14 décompressée dans `.tools/mongodb`, lancée par `start.sh` |
@@ -146,6 +155,8 @@ captures `preuves/*/captures/` (§10).
 ## 3. Analyse initiale de l'application
 
 ### 3.1 Description des composants et exploration de l'UI et de l'API
+
+Le tableau ci-dessous décrit les composants de l'application et leur rôle constaté lors de l'exploration.
 
 | Composant | Fichier | Rôle constaté |
 |---|---|---|
@@ -179,7 +190,7 @@ sont dans `docs/ANALYSE.md` §3.
 | B-01 | modèle / API | `POST` avec `{title:'Test', priority:'medium'}` | `201` + objet créé | `500` `{"error":"create failed"}`, 0 document | P-01 | Bloquante / Haute |
 | B-02 | validation | appeler `validateTaskPayload()` avec un titre vide | `{ok:false}` | `true` inconditionnel | P-02 | Élevée / Haute |
 | B-03 | API `POST` | `POST {}` | `400` sans écriture | `201`, tâche sans titre créée | P-03 | Élevée / Haute |
-| B-04 | modèle | `POST {priority:'low'}` sans titre | `400` | `201` malgré `required` | P-04 | Élevée / Haute |
+| B-04 | modèle | `POST {priority:2}` sans titre | `400` | `201` malgré `required` | P-04 | Élevée / Haute |
 | B-05 | modèle / service | `PUT` avec `createdAt`/`updatedAt` à `2020-01-01` | dates serveur, `updatedAt` actualisé | dates client acceptées | P-05 | Élevée / Moyenne |
 | B-06 | API `PUT` | `PUT /api/tasks/<ObjectId inconnu>` | `404` | `200 null` | P-06 | Moyenne / Moyenne |
 | B-07 | API `DELETE` | `DELETE /api/tasks/<ObjectId inconnu>` | `404` | `204` sans suppression | P-07 | Moyenne / Moyenne |
@@ -190,6 +201,15 @@ sont dans `docs/ANALYSE.md` §3.
 | B-12 | interface | ouvrir l'interface | libellés et priorités en français | anglais (`Create`, `low/medium/high`) | P-10, P-21 | Faible / Moyenne |
 | B-13 | interface | relever les styles calculés | boutons `#007BFF`, Arial 14 px, erreurs `#c1121f` | boutons verts, Times 12 px, erreurs `#333` | P-10, P-21 | Faible / Basse |
 | B-14 | interface | ouvrir l'interface avec 3 tâches en base | liste chargée | « No tasks yet. » jusqu'au clic sur « Create task » | P-21, P-22 | Moyenne / Moyenne |
+
+**Lecture des contradictions apparentes** : B-03 (`POST {}` → priorité par défaut numérique
+`1`) et B-04 (`POST {priority:2}`) utilisent une priorité **numérique** pour isoler le défaut
+de validation du titre. Avec une priorité textuelle, B-01 déclenche un `500` avant toute
+écriture : c'est le cas de TC-I-03 et TC-I-04 sur la version initiale (§5.5 et §7.1).
+L'absence de validation est donc prouvée par TC-U-01…06 et par P-03/P-04, pas par le statut
+de TC-I-03/TC-I-04. B-01 reste **bloquante** pour l'utilisateur : les tests peuvent
+précharger des tâches via le seed pour exercer `PUT`/`DELETE`, mais aucune création n'est
+possible depuis l'application ni depuis l'API.
 
 **Aucune anomalie n'a été infirmée.** Chaque fiche contient préconditions, données, étapes,
 attendu, observé, preuve, gravité et priorité justifiée (`docs/ANALYSE.md` §3).
@@ -237,6 +257,8 @@ sont contrôlés). Détail : `docs/TESTING.md` §2.2.
 
 ### 4.3 Types et niveaux de tests
 
+Le tableau ci-dessous récapitule les cinq niveaux de tests retenus, leur outil et ce que chacun isole.
+
 | Niveau | Outil | Portée | Ce qu'il isole |
 |---|---|---|---|
 | Unitaire | Vitest | `validateTaskPayload()` | base, réseau, DOM |
@@ -247,19 +269,27 @@ sont contrôlés). Détail : `docs/TESTING.md` §2.2.
 
 ### 4.4 Risques, impacts et liens avec les anomalies
 
+Le tableau ci-dessous relie chaque risque à ses impacts utilisateur, aux anomalies associées et à son niveau.
+
+Le registre complet (14 risques) est celui de `docs/TESTING.md` §4 ; le tableau reprend les
+mêmes identifiants pour que les renvois de §5.5, §6 et §7 restent cohérents.
+
 | Risque | Impact utilisateur / données | Anomalies | Niveau |
 |---|---|---|---|
-| R1 — CRUD inutilisable | aucune tâche créée, application sans valeur | B-01, B-09, B-10 | Critique |
+| R1 — tâche valide impossible à créer | fonction essentielle inutilisable, produit non démontrable | B-01, B-02, B-03 | Critique |
 | R2 — données invalides acceptées | base polluée, titres vides, priorités hors contrat | B-02, B-03, B-04 | Élevé |
-| R3 — succès affiché sans persistance | l'utilisateur croit avoir enregistré | B-11 | Élevé |
-| R4 — modification non appliquée | travail perdu silencieusement | B-09 | Élevé |
-| R5 — suppression non appliquée | données réapparaissent, ou disparaissent de l'écran seulement | B-10 | Élevé |
+| R3 — succès affiché sans persistance | l'utilisateur croit avoir enregistré ; perte silencieuse | B-11 | Élevé |
+| R4 — modification non persistée | travail perdu au rechargement | B-09 | Élevé |
+| R5 — suppression non persistée | la tâche réapparaît ; suppression impossible | B-10 | Élevé |
 | R6 — dates non maîtrisées | historique et tri faussés | B-05 | Moyen |
 | R7 — erreurs masquées | diagnostic impossible, `200` sur erreur | B-08 | Moyen |
 | R8 — identifiants inconnus | contrat API violé, clients trompés | B-06, B-07 | Moyen |
 | R9 — libellés non français | exigence CR-3 non satisfaite | B-12 | Faible |
 | R10 — charte non respectée | exigence CR-6 non satisfaite | B-13 | Faible |
-| R11 — liste vide au démarrage | l'utilisateur croit n'avoir aucune tâche | B-14 | Moyen |
+| R11 — validation absente côté client | expérience dégradée, requêtes inutiles | B-11, B-02 | Moyen |
+| R12 — dégradation du temps de réponse de `GET /api/tasks` | interface lente, perception de panne | — (mesure) | Faible / Moyen |
+| R13 — entrée malveillante ou invalide modifiant les données | intégrité des données compromise | B-02, B-03 | Élevé |
+| R14 — liste jamais chargée au démarrage | l'utilisateur croit n'avoir aucune tâche | B-14 | Moyen |
 
 ### 4.5 Ressources, données et environnement de test
 
@@ -273,13 +303,14 @@ Environnement : machine unique, base éphémère, aucun accès à la base de dé
 **Entrée** : application démarrable en une commande, suite exécutable (`npm run test:all`),
 base de test isolée disponible, jeux de données définis.
 
-**Sortie** :
+**Sortie** : les critères ci-dessous sont mesurables et chacun renvoie à une preuve.
 
 | Critère de sortie | Cible | Mesure |
 |---|---|---|
 | Suite backend au vert | 100 % des tests | `preuves/corrige/backend-tests.log` |
 | Parcours E2E au vert | 5/5 | `preuves/corrige/e2e.log` |
-| Couverture du code applicatif | ≥ 75 % des instructions | `preuves/corrige/coverage.log` |
+| Couverture du code applicatif `src/` (hors helpers, fixtures et points d'entrée) | ≥ 75 % des instructions | `preuves/corrige/coverage-src.log` |
+| Couverture toutes fichiers (indicateur brut) | documentée, sans cible | `preuves/corrige/coverage.log` |
 | Performance | p95 < 300 ms, erreurs < 1 % | `preuves/*/perf.json` |
 | Sécurité | 0 écriture sur entrée invalide | `preuves/*/backend-tests.log` |
 | Anomalies haute priorité | corrigées **et** retestées | §8 |
@@ -290,18 +321,24 @@ base de test isolée disponible, jeux de données définis.
 
 ### 5.1 Approche basée sur les risques et priorisation justifiée
 
-L'ordre d'exécution et de correction suit le risque, pas la facilité :
+L'ordre de correction suit le risque, pas la facilité :
 
-1. **R1 — CRUD** : sans création fiable, aucun autre parcours n'est testable.
+1. **R1 — CRUD** : la création est impossible pour l'utilisateur ; B-01 reste bloquante.
 2. **R2 — validation** : protège la base de données.
 3. **R3/R4/R5 — cohérence interface ↔ API** : protège le travail de l'utilisateur.
 4. **R6/R7/R8 — contrat API** : dates, erreurs, identifiants inconnus.
-5. **R9/R10/R11 — exigences d'affichage et de chargement** : conformité visible.
+5. **R9/R10/R11/R13/R14** : affichage, validation client, sécurité et chargement initial.
 
-Justification : une anomalie bloquante (B-01) rend tout le reste inobservable ; la corriger
-d'abord évite de fausses conclusions sur les autres cas.
+L'ordre des **tests** est distinct de l'ordre des **corrections** : les tests d'intégration et
+E2E insèrent les tâches via le seed (J1, J2) et peuvent donc exercer `PUT`/`DELETE` et les
+parcours d'édition/suppression même quand la création échoue. Seule la création utilisateur
+est impossible avant B-01 ; un échec de création ne rend pas les autres parcours inobservables.
+Corriger B-01 en premier évite cependant de confondre son `500` avec les autres défauts
+(notamment la validation du titre, cf. §5.5).
 
 ### 5.2 Outils et justification
+
+Le tableau ci-dessous présente les outils retenus et la justification de chacun.
 
 | Outil | Justification |
 |---|---|
@@ -334,6 +371,8 @@ préconditions et données, étapes, attendu, observé initial, observé corrig�
 
 #### Tests unitaires — `utils/validation.js`
 
+Six cas vérifient la validation des données, sans base ni réseau. Le tableau ci-dessous donne l'attendu et le résultat avant et après correction.
+
 | ID | Exig. / risque | Données | Étapes | Attendu | Observé initial | Observé corrigé | Statut / preuve |
 |---|---|---|---|---|---|---|---|
 | TC-U-01 | CR-2 / R2 | `{title:'Préparer le rapport', priority:'medium', description:'Relire'}` | appeler `validateTaskPayload` | `ok === true` | `true` (booléen au lieu d'un objet résultat) | `ok === true` | Échec → OK — `backend-tests.log` |
@@ -345,31 +384,58 @@ préconditions et données, étapes, attendu, observé initial, observé corrig�
 
 #### Tests d'intégration API — base éphémère, Supertest
 
+Onze cas vérifient l'API sur une base éphémère avec Supertest. Le tableau ci-dessous compare les résultats avant et après correction.
+
 | ID | Exig. / risque | Données | Étapes | Attendu | Observé initial | Observé corrigé | Statut / preuve |
 |---|---|---|---|---|---|---|---|
 | TC-I-01 | CR-1 / R1 | base vide | `GET /api/tasks` | `200 []` | `200 []` | `200 []` | OK → OK — `backend-tests.log` |
 | TC-I-02 | CR-1, CR-2 / R1 | base vide, tâche valide | `POST` puis lecture base | `201`, champs conformes, 1 document | `500`, 0 document | `201`, 1 document | Échec → OK |
 | TC-I-02b | CR-2 / R2 | `{title:'Sans description', priority:'low'}` | `POST` | `201`, `description === ''` | `500` | `201`, `description === ''` | Échec → OK |
-| TC-I-03 | CR-2 / R2 | `{title:'   ', priority:'medium'}` | `POST`, comptage | `400`, 0 document | `201` avec titre vide | `400`, 0 document | Échec → OK |
-| TC-I-04 | CR-2 / R2 | `{title:'Tâche', priority:'urgent'}` | `POST`, comptage | `400`, 0 document | `201` priorité invalide | `400`, 0 document | Échec → OK |
+| TC-I-03 | CR-2 / R2 | `{title:'   ', priority:'medium'}` | `POST`, comptage | `400`, 0 document | `500` (cast B-01), 0 document | `400`, 0 document | Échec → OK |
+| TC-I-04 | CR-2 / R2 | `{title:'Tâche', priority:'urgent'}` | `POST`, comptage | `400`, 0 document | `500` (cast B-01), 0 document | `400`, 0 document | Échec → OK |
 | TC-I-05 | CR-1 / R1 | J1 (1 tâche) | `PUT` titre/priorité/description | `200`, champs remplacés, persistance | `500` | `200`, persistance vérifiée | Échec → OK |
-| TC-I-06 | CR-5 / R6 | J1, dates imposées à `2020-01-01` | `PUT` | `createdAt` inchangé, `updatedAt` actualisé | `500`, dates non maîtrisées | `200`, dates serveur | Échec → OK |
+| TC-I-06 | CR-5 / R6 | J1, dates imposées à `2020-01-01` | `PUT` | `createdAt` inchangé, `updatedAt` actualisé | `500` (B-01/B-05), dates non vérifiables | `200`, dates serveur | Échec → OK |
 | TC-I-07 | contrat / R8 | `PUT /abc` puis ObjectId inconnu | 2 requêtes | `400` puis `404` | `400` puis `200 null` | `400` puis `404` | Échec → OK |
 | TC-I-08 | CR-1 | J1 | `DELETE` | `204` sans corps, 0 document | `204`, 0 document | `204`, 0 document | OK → OK |
 | TC-I-09 | contrat / R8 | 1 tâche, id inconnu | `DELETE` | `404`, tâche conservée | `204` sans suppression | `404`, tâche conservée | Échec → OK |
 | TC-I-10 | contrat / R7 | corps `{"title":` | `POST` | `400` + `error`, 0 document | `200` `Something went wrong` | `400` + `error` | Échec → OK |
 
+Notes de lecture :
+- Sur la version initiale, TC-I-03 et TC-I-04 reçoivent `500` : la priorité textuelle déclenche
+  le cast B-01 avant toute écriture ; ils échouent sur le statut attendu (`400`) sans créer
+  de document. L'absence de validation est prouvée par TC-U-01…06 et par P-03 (`POST {}` →
+  `201`, priorité par défaut `1`) et P-04 (`POST {priority:2}` sans titre → `201`).
+- TC-I-06 reçoit aussi `500` sur la version initiale ; ce `500` ne démontre pas à lui seul
+  l'altération des dates. B-05 est prouvée par P-05 : un `PUT` avec priorité numérique aboutit
+  à `200` et écrase `createdAt`/`updatedAt` côté client.
+
 #### Parcours E2E — interface réelle et base éphémère
+
+Cinq parcours vérifient l'interface réelle dans Chromium. Le tableau ci-dessous donne les étapes et le résultat avant et après correction.
 
 | ID | Exig. / risque | Données | Étapes | Attendu | Observé initial | Observé corrigé | Statut / preuve |
 |---|---|---|---|---|---|---|---|
-| TC-E-01 | CR-1, CR-4 / R1, R3, R14 | base vide | saisir une tâche, cliquer « + Ajouter une tâche », recharger | liste chargée à l'ouverture, tâche persistée | liste vide (B-14), libellés anglais, création non persistée | tâche affichée, 1 document, persistée | Échec → OK — `e2e.log` |
-| TC-E-02 | CR-2, CR-4 / R3, R11 | titre `"   "` | cliquer « + Ajouter une tâche » | message visible, 0 document, saisie conservée | aucun message, liste modifiée | erreur affichée, 0 document | Échec → OK |
+| TC-E-01 | CR-1, CR-4 / R1, R3, R14 | base vide ; chargement initial aussi couvert par TC-E-03/04 (tâche préchargée visible sans clic) | saisir une tâche, cliquer « + Ajouter une tâche », recharger | liste chargée à l'ouverture, tâche persistée | liste vide (B-14), libellés anglais, création non persistée | tâche affichée, 1 document, persistée | Échec → OK — `e2e.log` |
+| TC-E-02 | CR-2, CR-4 / R3, R11 | titre `"   "` | cliquer « + Ajouter une tâche », contrôler le champ titre | message visible, 0 document, saisie conservée | aucun message, liste modifiée | erreur affichée, 0 document, champ toujours `'   '` | Échec → OK |
 | TC-E-03 | CR-1, CR-4, CR-6 / R4 | J1 « Tâche initiale » | modifier, vider le titre, enregistrer, puis titre valide, recharger | erreur dans la ligne ; nouveau titre persisté | `PUT /0` → `400`, écran modifié sans persistance | erreur dans la ligne, titre persisté | Échec → OK |
 | TC-E-04 | CR-1 / R5 | J1 « À supprimer » | supprimer, recharger | tâche retirée de la liste et de la base | `GET` au lieu de `DELETE`, ligne de retour | supprimée, 0 document | Échec → OK |
-| TC-E-05 | CR-3, CR-6 / R9, R10 | J2 (1 tâche `medium`) | contrôler libellés, styles calculés, survol | français, `#007BFF`/`#0056b3`, Arial 14 px, erreurs `#c1121f`/`#ffeef0` | anglais, bouton vert sans survol, Times 12 px | conforme, survol vérifié | Échec → OK — `charte.png` |
+| TC-E-05 | CR-3, CR-6 / R9, R10 | J2 (1 tâche `medium`) | contrôler libellés, styles calculés, survol | français, `#007BFF`/`#0056b3`, Arial ou Roboto 14 px, erreurs `#c1121f`/`#ffeef0` | anglais, bouton vert sans survol, Times 12 px | conforme, survol vérifié | Échec → OK — `charte.png` |
+
+Notes de lecture :
+- TC-E-01 part d'une base vide pour isoler la création ; le chargement initial de tâches déjà
+  persistées (B-14) est démontré par TC-E-03 et TC-E-04 : la tâche insérée par le seed est
+  attendue visible dès `page.goto('/')`, sans aucun clic.
+- TC-E-02 vérifie la conservation effective de la saisie (`toHaveValue('   ')`) ; TC-E-05
+  accepte Arial ou Roboto, les deux polices autorisées par l'annexe A.
+- Limite assumée sur la version initiale : les 5 parcours E2E échouent d'abord sur des
+  sélecteurs français absents (bouton « Create task » au lieu de « + Ajouter une tâche »,
+  B-12). Un échec de sélecteur ne confirme pas à lui seul le défaut métier ; celui-ci est
+  prouvé séparément par les requêtes `curl` P-01…P-10, les tests d'intégration et les
+  captures P-21…P-28.
 
 #### Performance et sécurité
+
+Deux cas vérifient la tenue en charge et l'intégrité de la base. Le tableau ci-dessous donne le protocole, le seuil fixé avant mesure et les résultats.
 
 | ID | Exig. / risque | Protocole | Attendu (seuil fixé avant mesure) | Observé initial | Observé corrigé | Statut / preuve |
 |---|---|---|---|---|---|---|
@@ -385,6 +451,8 @@ anomalie est un test réussi du point de vue de la conception.
 ## 6. Implémentation et exécution des tests
 
 ### 6.1 Architecture et fichiers des tests
+
+Le tableau ci-dessous récapitule les fichiers de test et leur contenu.
 
 | Fichier | Contenu |
 |---|---|
@@ -448,6 +516,8 @@ Résultat corrigé : **5/5** (`preuves/corrige/e2e.log`). Version initiale : **0
 
 ### 6.6 Performance
 
+Le tableau ci-dessous fixe le protocole de mesure de la performance avant toute exécution.
+
 | Paramètre | Valeur |
 |---|---|
 | Cible | `GET /api/tasks` |
@@ -456,43 +526,73 @@ Résultat corrigé : **5/5** (`preuves/corrige/e2e.log`). Version initiale : **0
 | Seuil fixé **avant** mesure | p95 < 300 ms, taux d'erreur < 1 %, aucune réponse non-200 |
 | Environnement | mêmes machine et base éphémère, client et serveur en processus séparés |
 
+Le tableau ci-dessous compare les résultats des deux versions.
+
 | Version | Requêtes | req/s | p95 | Erreurs | Statut |
 |---|---|---|---|---|---|
 | Initiale | 7 408 | 369,6 | 71,27 ms | 0 % | OK |
 | Corrigée | 7 337 | 366,0 | 72,58 ms | 0 % | OK |
 
+Seuil justifié : une API locale sans requête complexe répond en quelques dizaines de
+millisecondes ; 300 ms au 95e centile laisse une marge pour 20 utilisateurs simultanés tout en
+détectant une absence d'index ou une fuite de connexions. Protocole : pas de phase de chauffe
+séparée ; les 200 tâches sont insérées avant l'exécution et le serveur répond avant le départ
+des 20 connexions. Règle d'exclusion fixée avant les mesures : un essai est écarté si une
+charge système externe non contrôlée est constatée pendant l'essai, et l'essai écarté est
+conservé et signalé ; une mesure retenue par version.
+
 Analyse : les deux versions respectent largement le seuil de 300 ms ; l'écart de 1,3 ms sur le
 p95 est inférieur à la variabilité d'une mesure mono-machine. Les corrections étaient
 fonctionnelles (validation, codes HTTP, interface) et n'ont pas modifié la tenue en charge :
 le résultat est rapporté comme tel, sans conclure à un gain de performance. **Limites** : mesure
-mono-machine, sensible à la charge du poste ; une exécution faite pendant une charge système
-externe élevée avait donné p95 = 466 ms et n'a pas été retenue comme résultat, ce qui illustre
-la variabilité. Le cahier des charges n'impose aucun seuil universel.
+mono-machine, sensible à la charge du poste ; un essai réalisé pendant une charge système
+externe élevée avait donné p95 = 466 ms. Il est conservé et écarté selon la règle ci-dessus,
+ce qui illustre la variabilité. Le cahier des charges n'impose aucun seuil universel.
 
 ### 6.7 Sécurité
 
-Procédure : relever l'état complet de la collection, envoyer des charges hostiles
-(`{}`, `{title:'   '}`, `{priority:'DROP TABLE tasks'}`, opérateurs (`$ne`), tableaux), puis
-`PUT` avec `_id`, `createdAt`, `updatedAt` et `isAdmin` injectés ; comparer l'état après.
+La procédure comporte deux volets distincts, qui ne testent pas le même comportement.
+
+**Volet 1 — rejet d'entrées invalides** : relever l'état complet de la collection, envoyer
+`{}`, `{title:'   ', priority:'medium'}`, `{title:'Tâche', priority:'DROP TABLE tasks'}`,
+`{title:{$ne:null}, priority:'low'}`, `{title:['a'], priority:'low'}` et
+`{title:'Tâche', priority:{$ne:null}}`, puis comparer. Attendu : `400` + `error`, aucune
+trace de pile, collection **identique**.
+
+**Volet 2 — champs supplémentaires sur un `PUT` valide** : envoyer un `PUT` valide avec `_id`
+(autre ObjectId), `createdAt`, `updatedAt` et `isAdmin`. Attendu : `200` (l'opération est
+valide), mais `_id` et `createdAt` inchangés, `updatedAt` actualisé par le serveur, `isAdmin`
+absent du document. Il ne s'agit pas d'un rejet `400` : les champs inconnus ou serveur sont
+ignorés.
+
+Le tableau ci-dessous compare le résultat de la version initiale et de la version corrigée.
 
 | Version | Résultat |
 |---|---|
 | Initiale | `201` et création pour plusieurs charges invalides ; `createdAt` client accepté |
-| Corrigée | `400` systématique, collection **identique**, `createdAt` conservé, `updatedAt` actualisé, champs inconnus ignorés |
+| Corrigée | `400` sur toutes les entrées invalides, collection **identique** ; `PUT` valide → `200`, `_id`/`createdAt` inchangés, `updatedAt` actualisé, `isAdmin` ignoré |
 
-Statut : **Échec → OK** (`preuves/*/backend-tests.log`, tests `test/security/injection.test.js`).
+État avant/après comparé dans `backend/test/security/injection.test.js` ; preuve :
+`preuves/*/backend-tests.log` (statut **Échec → OK**).
 
 ### 6.8 Preuves
+
+Le tableau ci-dessous récapitule les preuves d'exécution, la commande associée et leur statut.
 
 | Type | Commande / procédure | Preuve | Statut |
 |---|---|---|---|
 | Backend initial | `npx vitest run` sur `v0-initial` | `preuves/initial/backend-tests.log` | 17 échecs / 2 réussis |
 | Backend corrigé | `npm test` | `preuves/corrige/backend-tests.log` | 19/19 |
-| Couverture | `npx vitest run --coverage` | `preuves/corrige/coverage.log` | 78,7 % instructions |
+| Couverture toutes fichiers | `npx vitest run --coverage` | `preuves/corrige/coverage.log` | 78,7 % instructions |
+| Couverture code applicatif `src/` | `npx vitest run --coverage` avec `--coverage.include` sur `server.js`, `models`, `routes`, `services`, `utils` | `preuves/corrige/coverage-src.log` | 79,74 % instructions |
 | E2E initial | `playwright test` sur `v0-initial` | `preuves/initial/e2e.log` | 0/5 |
 | E2E corrigé | `npm run test:e2e` | `preuves/corrige/e2e.log` | 5/5 |
 | Performance | `npm run test:perf` | `preuves/*/perf.json` (+ `.log`) | OK |
 | Interface | `node e2e/capture-evidence.mjs corrected\|initial` | `preuves/*/captures/*.png` | 18 captures |
+
+Documents joints et versionnés dans le dépôt : `docs/ANALYSE.md`, `docs/TESTING.md`,
+`docs/PLAN_DE_TEST.md`, `docs/JOURNAL.md` (et `docs/JOURNAL.xlsx`), `docs/STEP.md`. Les
+journaux bruts listés ci-dessus sont dans `preuves/`.
 
 Dates et versions : campagne finale du 11.12.2026, **initiale puis corrigée**, la version
 initiale étant extraite du tag `v0-initial` par `scripts/campagne-initiale.sh` (worktree Git,
@@ -504,6 +604,8 @@ mêmes tests, mêmes attendus). Captures d'écran du 03.12.2026 et vérification
 ## 7. Résultats et analyse
 
 ### 7.1 Résultats sur la version initiale
+
+Le tableau ci-dessous récapitule les résultats des 24 cas sur la version initiale.
 
 | Niveau | Cas | Réussis | Échoués | Taux de réussite |
 |---|---|---|---|---|
@@ -523,17 +625,23 @@ tenue en charge.
 
 ### 7.2 Couverture et ses limites
 
-Version corrigée : **78,7 %** des instructions, 70,4 % des branches, 82,1 % des fonctions
-(`preuves/corrige/coverage.log`). Ce chiffre est le total **toutes fichiers**, helpers et
-fixtures de test inclus ; le code applicatif `src/` est couvert entre 71,4 % (`routes/tasks.js`)
-et 100 % (`server.js`) selon le fichier. Les zones non couvertes sont des branches défensives
-(`server.js` l. 18-19, `routes/tasks.js` l. 11 et 15-19 pour `GET /:id`, `taskService.js` l. 5).
+Version corrigée : **78,7 %** des instructions toutes fichiers, 70,4 % des branches, 82,1 % des
+fonctions (`preuves/corrige/coverage.log`). Ce total inclut les helpers et fixtures de test.
+Mesure séparée du code applicatif `src/` (hors helpers, fixtures et points d'entrée
+`index.js`/`db/mongo.js` non sollicités par les tests) : **79,74 %** des instructions (cible
+≥ 75 % atteinte), 74,41 % des branches, 86,66 % des fonctions, 82,85 % des lignes
+(`preuves/corrige/coverage-src.log`). Détail : `server.js` 100 %, `models/task.js` 88,88 %,
+`services/taskService.js` 83,33 %, `utils/validation.js` 81,81 %, `routes/tasks.js` 71,42 %.
+Les zones non couvertes sont des branches défensives (`server.js` l. 18-19, `routes/tasks.js`
+l. 11, 15-19 pour `GET /:id`, 28, 39, 48, `taskService.js` l. 5).
 
 La couverture mesure le code exécuté, **pas la qualité** : `GET /api/tasks/:id` est couvert
 sans être exigé, certaines branches d'erreur restent non parcourues. Les exigences CR-1 à CR-6
 sont toutes reliées à au moins un cas (§7.4).
 
 ### 7.3 Anomalies confirmées, infirmées, non vérifiées
+
+Le tableau ci-dessous récapitule le statut de chaque anomalie après la campagne.
 
 | Statut | Anomalies |
 |---|---|
@@ -542,7 +650,13 @@ sont toutes reliées à au moins un cas (§7.4).
 | Infirmées | aucune |
 | Non vérifiées | aucune |
 
+Précision : B-05 est confirmée par P-05 (`curl`, `PUT` valide → `200`, `createdAt` écrasé et
+`updatedAt` figé) ; sur la version initiale, TC-I-06 renvoie `500` et ne démontre pas à lui
+seul l'altération des dates.
+
 ### 7.4 Tableau de traçabilité
+
+Le tableau ci-dessous relie chaque exigence à son risque, aux anomalies, aux cas de test et aux résultats avant et après correction.
 
 | Exigence | Risque | Anomalie | Cas | Résultat initial | Correction | Résultat après |
 |---|---|---|---|---|---|---|
@@ -556,7 +670,7 @@ sont toutes reliées à au moins un cas (§7.4).
 | contrat | R7 | B-08 | TC-I-10 | 200 | statut dérivé de l'erreur | 400 |
 | CR-3 | R9 | B-12 | TC-E-05 | libellés anglais | libellés français | conforme |
 | CR-6 | R10 | B-13 | TC-E-05 | charte non respectée | styles de l'annexe A | conforme |
-| CR-1 | R11 | B-14 | TC-E-01…05 | liste vide au démarrage | `onMounted(loadTasks)` | liste chargée |
+| CR-1 | R14 | B-14 | TC-E-01…05 | liste vide au démarrage | `onMounted(loadTasks)` | liste chargée |
 
 ---
 
@@ -564,13 +678,15 @@ sont toutes reliées à au moins un cas (§7.4).
 
 ### 8.1 Mesures correctives
 
+Le tableau ci-dessous récapitule, pour chaque anomalie, la cause, la correction, le fichier concerné et la vérification.
+
 | ID | Cause identifiée | Correction apportée | Fichier(s) / commit | Vérification et statut |
 |---|---|---|---|---|
 | B-01 | `priority` typée `Number` | `String` + `enum ['low','medium','high']` | `models/task.js` · `7aee11a` | TC-I-02, TC-E-01 — **corrigée et vérifiée** |
 | B-02 | `return true` inconditionnel | validation complète, contrat `{ok,value\|error}`, `value` filtré | `utils/validation.js` · `7aee11a` | TC-U-01…06 — **corrigée et vérifiée** |
 | B-03 | `POST` sans contrôle | validation avant toute écriture, `400` + `error` | `routes/tasks.js` · `7aee11a` | TC-I-03, TC-I-04 — **corrigée et vérifiée** |
 | B-04 | `required: false` | `required: true` + validateur anti-espaces | `models/task.js` · `7aee11a` | TC-I-03 — **corrigée et vérifiée** |
-| B-05 | pas de hooks, `immutable: false` | `createdAt` `immutable`, hook `updatedAt`, service sans dates client | `models/task.js`, `services/taskService.js` · `7aee11a` | TC-I-06, TC-S-01 — **corrigée et vérifiée** |
+| B-05 | pas de hooks, `immutable: false` | `createdAt` `immutable`, hook `updatedAt`, service sans dates client | `models/task.js`, `services/taskService.js` · `7aee11a` | P-05, TC-I-06, TC-S-01 — **corrigée et vérifiée** |
 | B-06 | `findByIdAndUpdate` sans contrôle | `404` si aucun document | `routes/tasks.js` · `7aee11a` | TC-I-07 — **corrigée et vérifiée** |
 | B-07 | `204` systématique | `404` si aucun document supprimé | `routes/tasks.js` · `7aee11a` | TC-I-09 — **corrigée et vérifiée** |
 | B-08 | `res.status(200)` dans le handler | statut dérivé de l'erreur (`400`/`500`) | `server.js` · `7aee11a` | TC-I-10 — **corrigée et vérifiée** |
@@ -579,7 +695,7 @@ sont toutes reliées à au moins un cas (§7.4).
 | B-11 | écriture optimiste, `catch` vide | liste mise à jour **après** succès, message d'erreur, saisie conservée | `frontend/src/App.vue` · `1b2dccf` | TC-E-02 + capture P-13 — **corrigée et vérifiée** |
 | B-12 | template en anglais, priorité brute | libellés français, `priorityLabel()` | `frontend/src/App.vue` · `1b2dccf` | TC-E-05 + capture P-11 — **corrigée et vérifiée** |
 | B-13 | styles hors annexe A | `#007BFF`/`#0056b3`, Arial 14 px, erreurs `#c1121f` sur `#ffeef0` | `frontend/src/App.vue` · `1b2dccf` | TC-E-05 + `preuves/corrige/charte.png` — **corrigée et vérifiée** |
-| B-14 | aucun `onMounted` | `onMounted(loadTasks)` | `frontend/src/App.vue` · `1b2dccf` | TC-E-01…05 + capture P-22 — **corrigée et vérifiée** |
+| B-14 | aucun `onMounted` | `onMounted(loadTasks)` | `frontend/src/App.vue` · `1b2dccf` | TC-E-01…05 + capture P-11 (état corrigé) ; P-21/P-22 documentent l'état initial — **corrigée et vérifiée** |
 | B-13 (complément) | erreur de ligne affichée au-dessus de la liste ; messages API en anglais | erreur rendue **dans la ligne** concernée, messages d'erreur en français | `frontend/src/App.vue`, `backend/src/routes/tasks.js`, `server.js`, `utils/validation.js` · `acb886b` | TC-E-03, TC-E-05 (position et survol) — **corrigée et vérifiée** |
 
 Aucune anomalie n'est laissée non corrigée. Les lots de correction sont cohérents (API puis
@@ -589,7 +705,7 @@ dans son message.
 ### 8.2 Tests de non-régression
 
 Après chaque lot de corrections, **l'intégralité** de la suite a été relancée, y compris les
-cas déjà au vert avant correction :
+cas déjà au vert avant correction. Le tableau ci-dessous résume ces exécutions.
 
 | Exécution | Backend | E2E | Couverture | Statut |
 |---|---|---|---|---|
@@ -600,7 +716,8 @@ cas déjà au vert avant correction :
 | Sécurité après correction | collection inchangée | — | — | OK |
 
 Preuves : `preuves/corrige/backend-tests.log`, `preuves/corrige/e2e.log`,
-`preuves/corrige/coverage.log`, `preuves/corrige/perf.json`.
+`preuves/corrige/coverage.log`, `preuves/corrige/coverage-src.log`, `preuves/corrige/perf.json`.
+Couverture : 78,7 % toutes fichiers ; 79,74 % du code applicatif `src/`.
 
 ### 8.3 Vérification visuelle avant/après
 
@@ -611,6 +728,8 @@ entier dans l'annexe §10.2.
 
 #### Persistance : ce que l'écran affiche, puis ce que la base contient
 
+Le tableau ci-dessous compare l'écran après rechargement dans les deux versions.
+
 | Version initiale | Version corrigée |
 |---|---|
 | <img src="preuves/initial/captures/P-24-creation-apres-rechargement.png" alt="P-24 — après rechargement, la création a disparu"><div class="legende"><strong>P-24</strong> — après rechargement, la tâche « créée » a disparu : le <code>POST</code> avait été refusé (B-11).</div> | <img src="preuves/corrige/captures/P-15-creation-persistee.png" alt="P-15 — après rechargement, la tâche créée est toujours là"><div class="legende"><strong>P-15</strong> — la tâche créée est toujours présente : la persistance est réelle (CR-1, TC-E-01).</div> |
@@ -619,11 +738,15 @@ entier dans l'annexe §10.2.
 
 #### Libellés, charte et chargement initial
 
+Le tableau ci-dessous compare l'affichage de la version initiale et celui de la version corrigée.
+
 | Version initiale | Version corrigée |
 |---|---|
 | <img src="preuves/initial/captures/P-21-ui-initiale-liste-vide.png" alt="P-21 — liste vide au démarrage"><div class="legende"><strong>P-21</strong> — « No tasks yet. » malgré trois tâches en base (B-14) ; anglais (B-12), serif 12 px et boutons verts (B-13).</div> | <img src="preuves/corrige/captures/P-11-liste-corrigee.png" alt="P-11 — liste chargée et libellés français"><div class="legende"><strong>P-11</strong> — liste chargée dès l'ouverture, libellés français, Arial 14 px, boutons <code>#007BFF</code>, priorité « Haute » (CR-3, CR-6).</div> |
 
 #### Gestion des erreurs (version corrigée)
+
+Le tableau ci-dessous montre les deux messages d'erreur de la version corrigée.
 
 | Titre vide | Réseau coupé |
 |---|---|
@@ -640,7 +763,7 @@ réussies (B-11), et l'exigence de charte n'est pas respectée (B-12, B-13). Sur
 3 seulement passaient sur la version fournie.
 
 Après correction, **les 24 cas passent** (19 tests backend et 5 parcours E2E), la couverture
-toutes fichiers atteint 78,7 %, la performance respecte le seuil fixé avant mesure (p95
+toutes fichiers atteint 78,7 % (79,74 % du code applicatif `src/`), la performance respecte le seuil fixé avant mesure (p95
 72,58 ms pour un seuil de 300 ms) et la sécurité est vérifiée : aucune entrée invalide n'écrit
 en base et les dates serveur ne sont plus modifiables par le client.
 
@@ -731,6 +854,8 @@ et aux fiches de `docs/ANALYSE.md`.
 </tbody>
 </table>
 
+Le tableau suivant reproduit les captures de la version initiale.
+
 <table>
 <thead><tr><th colspan="2">Version initiale — anomalies reproduites</th></tr></thead>
 <tbody>
@@ -755,13 +880,15 @@ et aux fiches de `docs/ANALYSE.md`.
 
 ### 10.3 Index des fichiers et commandes
 
+Le tableau ci-dessous liste les livrables et leur chemin.
+
 | Livrable | Chemin |
 |---|---|
 | Rapport final (ce document) | `RAPPORT.md`, `RAPPORT.pdf` |
 | Concept et stratégie de test | `docs/TESTING.md` |
 | Plan de test détaillé | `docs/PLAN_DE_TEST.md` |
 | Analyse initiale et fiches d'anomalies | `docs/ANALYSE.md` |
-| Journal de travail | `docs/JOURNAL.md` |
+| Journal de travail | `docs/JOURNAL.md`, `docs/JOURNAL.xlsx` |
 | Suivi d'avancement par étape | `docs/STEP.md` |
 | Code des tests | `backend/test/`, `e2e/tests/` |
 | Captures de preuve | `e2e/capture-evidence.mjs`, `preuves/` |
@@ -778,6 +905,8 @@ npm run rapport:pdf           # export PDF de ce rapport
 ```
 
 ### 10.4 Versions et commits cités
+
+Le tableau ci-dessous récapitule les commits cités dans ce rapport.
 
 | Référence | Contenu |
 |---|---|

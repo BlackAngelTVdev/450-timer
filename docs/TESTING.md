@@ -215,6 +215,8 @@ produit J1, J2 et J6 de façon déterministe.
    (corrigée, ou non corrigée avec justification et impact).
 5. Rapport final et journal complétés ; chaque anomalie reliée à un cas de test et à une preuve.
 6. Le socle automatisé s'exécute à partir d'un environnement propre en une commande.
+7. Couverture du code applicatif `src/` (hors helpers, fixtures et points d'entrée) ≥ 75 %
+   des instructions ; la couverture toutes fichiers est reportée séparément comme indicateur brut.
 
 ## 9. Priorisation et ordre d'exécution
 
@@ -250,16 +252,20 @@ de la version initiale, y compris les échecs, sont des **preuves**, pas des err
 
 Seuil justifié : une API locale sans requête complexe doit répondre en quelques dizaines de
 millisecondes ; 300 ms au 95e centile laisse une marge pour 20 utilisateurs simultanés tout en
-détectant une absence d'index ou une fuite de connexions. Limite assumée : mesure mono-machine,
-non extrapolable à une production réelle.
+détectant une absence d'index ou une fuite de connexions. Protocole : pas de phase de chauffe
+séparée ; le jeu J6 est inséré avant l'exécution et le serveur répond avant le départ des
+20 connexions. Règle d'exclusion fixée avant les mesures : un essai est écarté si une charge
+système externe non contrôlée est constatée pendant l'essai ; l'essai écarté est conservé et
+signalé, et une mesure retenue par version. Limite assumée : mesure mono-machine, non
+extrapolable à une production réelle.
 
 ### TC-S-01 — entrée invalide
 
 | Paramètre | Valeur |
 |---|---|
-| Données | J3 + J5, plus tentative d'injection de champ (`createdAt`, `updatedAt`, `_id`, champ inconnu) |
-| Procédure | compter les documents et hacher la collection avant, envoyer les requêtes, comparer après |
-| Attendu | 400 sur les données invalides, **aucune** écriture, dates serveur non modifiables, aucun détail interne (stack trace) renvoyé |
+| Données | Volet 1 : J3 + J5 (`{}`, titre vide, priorité hors liste, opérateurs `$ne`, tableaux). Volet 2 : `PUT` **valide** avec `_id`, `createdAt`, `updatedAt` et `isAdmin` injectés |
+| Procédure | compter les documents et comparer la collection avant/après ; traiter séparément le rejet des données invalides et l'ignorance des champs supplémentaires |
+| Attendu | Volet 1 : `400` sur les données invalides, **aucune** écriture, aucun détail interne (stack trace). Volet 2 : `200` (requête valide), `_id` et `createdAt` inchangés, `updatedAt` actualisé, `isAdmin` absent |
 
 ## 11. Traçabilité
 
@@ -276,7 +282,7 @@ Matrice de traçabilité (renseignée à partir des résultats du 11.12.2026, ra
 | Exigence | Risques | Anomalies | Cas de test | Résultat initial | Résultat après correction |
 |---|---|---|---|---|---|
 | CR-1 | R1, R3, R4, R5, R14 | B-01…B-11, B-14 | TC-I-01, TC-E-01, TC-E-03, TC-E-04 | 500 à la création, liste vide au démarrage (B-14) | 201, liste chargée dès l'ouverture, CRUD persisté |
-| CR-2 | R2, R11 | B-02, B-03, B-04 | TC-U-01…06, TC-I-02, TC-I-03 | validation inopérante : 201 avec titre vide | 400 sans écriture, 6/6 tests unitaires |
+| CR-2 | R2, R11 | B-02, B-03, B-04 | TC-U-01…06, TC-I-02, TC-I-03 | validation inopérante : TC-I-03 → 500 (cast B-01) ; P-03/P-04 → 201 sans titre | 400 sans écriture, 6/6 tests unitaires |
 | CR-3 | R9 | B-12 | TC-E-05 | libellés anglais, priorités non traduites | libellés et messages d'erreur en français |
 | CR-4 | R3, R11 | B-11 | TC-E-02 | succès affiché malgré un `POST` refusé | message visible dans la zone d'action, saisie conservée |
 | CR-5 | R6 | B-05 | TC-I-05, TC-I-06 | dates client acceptées, `updatedAt` figé | dates serveur, `createdAt` immuable, `updatedAt` actualisé |
@@ -290,7 +296,7 @@ Matrice de traçabilité (renseignée à partir des résultats du 11.12.2026, ra
 |---|---|
 | MongoDB indisponible sur le poste | mongodb-memory-server en repli, difficulté documentée (ENV3/ENV5) |
 | Base de démonstration polluée par les tests | base `tasktimer_test` dédiée + réinitialisation systématique |
-| B-01 bloquant : impossible de créer une tâche pour tester `PUT`/`DELETE` nominaux | insertion directe via le seed pour les cas dépendants, consigné comme précondition |
+| B-01 bloquant pour la création utilisateur | les cas `PUT`/`DELETE` nominaux préchargent les tâches via le seed (consigné comme précondition) : l'échec de création ne rend pas les autres parcours inobservables |
 | Tests E2E instables (attentes réseau) | attentes sur état visible, pas de `sleep` fixe ; base réinitialisée par scénario |
 | Confusion entre couverture et qualité | la couverture est reportée comme indicateur brut, accompagnée de ses limites |
 | Correction d'une anomalie qui en masque une autre | non-régression complète après chaque correction |

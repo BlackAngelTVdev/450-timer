@@ -74,7 +74,10 @@ curl -s localhost:5173/ -o /dev/null -w '%{http_code}'   # interface (200)
 - **Preuve** : **P-01** (voir §4).
 - **Cause** : Mongoose tente de caster `"medium"` en `Number`, échoue, l'exception est
   convertie en `500` par la route.
-- **Statut** : reproduite — **Gravité : bloquante — Priorité : haute**.
+- **Statut** : reproduite — **Gravité : bloquante — Priorité : haute**. Justification : aucune
+  création n'est possible pour l'utilisateur, ni depuis l'interface ni depuis l'API (CR-1/CR-2
+  non satisfaites). Les tests peuvent précharger des tâches via le seed pour exercer
+  `PUT`/`DELETE`, ce qui ne rend pas la fonction de création utilisable.
 
 ### B-02 — `validateTaskPayload()` retourne toujours `true`
 
